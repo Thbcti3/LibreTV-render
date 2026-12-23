@@ -31,7 +31,7 @@ export function Spinner({
       className={cn(
         'inline-block rounded-full animate-spin shrink-0',
         SPINNER_SIZE[size],
-        tone === 'onDark' ? 'border-white/30 border-t-white' : 'border-line border-t-accent',
+        tone === 'onDark' ? 'border-white/25 border-t-cyan-300' : 'border-violet-400/25 border-t-violet-400',
         className
       )}
       aria-hidden
@@ -69,9 +69,9 @@ export function EmptyState({
     return <p className={cn('text-center text-xs text-faint py-6', className)}>{title}</p>;
   }
   return (
-    <div className={cn('border border-dashed border-line rounded-lg p-6 text-center', className)}>
-      <Icon name={icon} className="w-6 h-6 mx-auto text-faint mb-2" />
-      <p className="text-sm text-muted">{title}</p>
+    <div className={cn('rounded-3xl border border-dashed border-line bg-gradient-to-b from-white/[0.04] to-transparent p-7 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]', className)}>
+      <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-b from-violet-400/15 to-cyan-300/5 ring-1 ring-inset ring-white/10"><Icon name={icon} className="w-6 h-6 text-violet-300/80" /></span>
+      <p className="text-sm font-medium text-muted">{title}</p>
       {description && <p className="text-xs text-faint mt-1 leading-relaxed">{description}</p>}
       {action && <div className="mt-3 flex items-center justify-center gap-2">{action}</div>}
     </div>

@@ -43,7 +43,7 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
         <div className="safe-px mx-auto flex h-14 max-w-[1400px] items-center gap-2 sm:gap-3">
           <Link href="/" aria-label="LibreTV 首页" className="flex shrink-0 items-center gap-2 rounded-full">
             <Logo className="h-8 w-8" />
-            <span className="hidden text-[17px] font-semibold tracking-tight text-content md:block">
+            <span className="hidden text-[18px] font-bold tracking-tight text-content md:block">
               Libre
               <span className="bg-gradient-to-r from-violet-400 to-cyan-300 bg-clip-text text-transparent">TV</span>
             </span>
@@ -78,7 +78,7 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
                 </svg>
                 <input
                   className={cn(
-                    'input glass h-10 w-full !rounded-full !border-white/20 pl-10 pr-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-[border-color,box-shadow] duration-200 focus-visible:!border-cyan-300/50 focus-visible:ring-cyan-300/30',
+                    'input glass h-10 w-full !rounded-full !border-white/20 pl-10 pr-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_10px_28px_-16px_rgba(124,92,255,0.7)] transition-[border-color,box-shadow] duration-200 focus-visible:!border-cyan-300/60 focus-visible:ring-cyan-300/30 focus-visible:shadow-[0_14px_36px_-16px_rgba(34,211,238,0.65)]',
                     // 展开时：上圆角与外框沿用聚焦样式，底边改为内部分隔线，与下拉拼成同一面板
                     searchHistory.visible &&
                       '!rounded-b-none border-accent border-b-line bg-surface-raised focus-visible:ring-0'
@@ -151,7 +151,7 @@ function HeaderLink({ href, active, children }: { href: string; active: boolean;
     <Link
       href={href}
       className={cn(
-        'inline-flex min-h-10 items-center rounded-full px-3 text-sm transition-[background-color,color,transform] duration-200 active:scale-95',
+        'inline-flex min-h-10 items-center rounded-full px-3.5 text-sm transition-[background-color,color,transform] duration-200 hover:-translate-y-px active:scale-95',
         active
           ? 'bg-hover font-medium text-content shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] ring-1 ring-inset ring-line'
           : 'text-muted hover:bg-hover/60 hover:text-content'
@@ -165,7 +165,7 @@ function HeaderLink({ href, active, children }: { href: string; active: boolean;
 function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
-      className="grid h-10 w-10 place-items-center rounded-full text-muted transition-[background-color,color,transform] duration-200 hover:bg-hover hover:text-content active:scale-95"
+      className="grid h-10 w-10 place-items-center rounded-full text-muted transition-[background-color,color,transform] duration-200 hover:-translate-y-px hover:bg-hover hover:text-content active:scale-95"
       title={label}
       aria-label={label}
       onClick={onClick}

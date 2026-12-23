@@ -148,7 +148,7 @@ export function HomeSections({ onPick }: { onPick: (title: string) => void }) {
         </div>
       </div>
 
-      <div className="mt-9 space-y-12 sm:mt-12 sm:space-y-16">
+      <div className="mt-10 space-y-14 sm:mt-14 sm:space-y-[4.5rem]">
         <ContinueRow />
         <FavRow fav={fav} onPick={onPick} />
         {ROWS.map((row, i) => (
@@ -178,7 +178,7 @@ function StatsBar({ favCount }: { favCount: number }) {
     <dl
       aria-label="站点数据"
       /* 桌面端上浮叠进 Hero 底部渐隐区，衔接更顺；移动端正常排布避免压住轮播控件 */
-      className="aurora-panel relative z-10 mt-6 grid grid-cols-5 divide-x divide-white/[0.07] overflow-hidden rounded-2xl py-4 sm:-mt-10"
+      className="aurora-panel relative z-10 mt-6 grid grid-cols-5 divide-x divide-white/[0.07] overflow-hidden rounded-3xl py-4 sm:-mt-10 sm:py-5"
     >
       {/* 顶部极光细线 */}
       <span
@@ -188,7 +188,7 @@ function StatsBar({ favCount }: { favCount: number }) {
       {stats.map((st) => (
         <div key={st.label} className="flex flex-col-reverse px-1 text-center sm:px-2">
           <dt className="mt-2 text-[10px] tracking-[0.18em] text-white/40 sm:text-[10.5px]">{st.label}</dt>
-          <dd className="bg-gradient-to-b from-white to-white/70 bg-clip-text font-display text-[19px] leading-none tabular-nums text-transparent sm:text-[22px]">
+          <dd className="stat-value font-display text-[20px] font-semibold leading-none tabular-nums sm:text-[24px]">
             {st.value}
           </dd>
         </div>
@@ -222,7 +222,7 @@ function HotSearchBar({ onPick }: { onPick: (title: string) => void }) {
           <button
             key={t.id}
             onClick={() => onPick(t.title)}
-            className="inline-flex min-h-10 shrink-0 items-center rounded-full border border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.03] px-3.5 text-[12.5px] text-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-[border-color,color,transform] duration-200 hover:-translate-y-px hover:border-violet-400/50 hover:text-white active:scale-95"
+            className="inline-flex min-h-10 shrink-0 items-center rounded-full border border-white/10 bg-gradient-to-b from-white/[0.09] to-white/[0.03] px-3.5 text-[12.5px] text-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_8px_20px_-12px_rgba(0,0,0,0.8)] transition-[border-color,color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-violet-400/60 hover:text-white hover:shadow-[0_12px_26px_-12px_rgba(124,92,255,0.65)] active:scale-95"
           >
             <span className={cn('mr-1.5 font-semibold tabular-nums', i < 3 ? 'text-rose-400' : 'text-white/30')}>
               {i + 1}
@@ -318,10 +318,11 @@ function HeroCarousel({ onPick, fav }: { onPick: (t: string) => void; fav: Retur
     >
       <div className="absolute inset-0">
         {current?.cover && (
-          <SmartImage url={current.cover} mode={imageProxyMode} customProxy={customImageProxy} alt="" loading="eager" fetchPriority="high" className="kenburns h-full w-full object-cover opacity-75" />
+          <SmartImage url={current.cover} mode={imageProxyMode} customProxy={customImageProxy} alt="" loading="eager" fetchPriority="high" className="kenburns h-full w-full scale-[1.02] object-cover opacity-80 saturate-[1.08]" />
         )}
         {/* 压暗分层：整体轻压 + 左侧保文字对比 + 顶部收边；不再用 mix-blend-screen（全幅混合合成贵） */}
-        <div className="absolute inset-0 bg-[#06070f]/55" />
+        <div className="absolute inset-0 bg-[#05060d]/50" />
+        <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_42%,transparent_52%,rgba(3,4,9,0.55)_100%)]" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#06070f] via-[#06070f]/55 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#06070f]/70 via-transparent to-transparent" />
         <div
@@ -345,19 +346,19 @@ function HeroCarousel({ onPick, fav }: { onPick: (t: string) => void; fav: Retur
                   {String(index + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
                 </span>
                 <span className="hairline w-10" />
-                <span className="text-[10px] uppercase tracking-[0.32em] text-white/45">Editor&apos;s Pick</span>
+                <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[10px] uppercase tracking-[0.3em] text-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">Editor&apos;s Pick</span>
               </div>
 
-              <h1 className="line-clamp-2 font-display text-[clamp(2.3rem,8vw,4.75rem)] leading-[1.08] tracking-tight text-white [text-wrap:balance] drop-shadow-[0_18px_60px_rgba(0,0,0,.75)]">
+              <h1 className="hero-title line-clamp-2 font-display text-[clamp(2.45rem,8.5vw,5.1rem)] font-semibold leading-[1.06] text-white [text-wrap:balance]">
                 {current.title}
               </h1>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] text-white/60 sm:mt-6">
-                <span className="inline-flex items-center rounded-full border border-white/20 bg-black/30 px-2.5 py-1 font-medium text-white/80">
+                <span className="inline-flex items-center rounded-full border border-white/20 bg-black/35 px-3 py-1 font-medium text-white/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
                   {current.isTv ? '剧集' : '电影'}
                 </span>
                 {current.rating && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/25 bg-amber-400/10 px-2.5 py-1 font-semibold tabular-nums text-amber-300">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/35 bg-gradient-to-b from-amber-400/20 to-amber-400/5 px-3 py-1 font-semibold tabular-nums text-amber-200 shadow-[0_6px_18px_-8px_rgba(251,191,36,0.7)]">
                     <svg viewBox="0 0 24 24" className="h-3 w-3" fill="currentColor" aria-hidden>
                       <path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z" />
                     </svg>
@@ -371,7 +372,7 @@ function HeroCarousel({ onPick, fav }: { onPick: (t: string) => void; fav: Retur
               <div className="mt-8 flex flex-wrap items-center gap-3 sm:mt-9">
                 <button
                   onClick={() => onPick(current.title)}
-                  className="aurora-cta inline-flex min-h-11 items-center gap-2 rounded-full px-7 text-[13.5px] font-semibold tracking-wide text-white"
+                  className="aurora-cta inline-flex min-h-12 items-center gap-2 rounded-full px-8 text-[14px] font-semibold tracking-wide text-white"
                 >
                   <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
                   立即观看
@@ -379,7 +380,7 @@ function HeroCarousel({ onPick, fav }: { onPick: (t: string) => void; fav: Retur
                 <button
                   onClick={() => fav.toggle({ title: current.title, pic: current.cover, rating: current.rating })}
                   className={cn(
-                    'inline-flex min-h-11 items-center gap-2 rounded-full border px-6 text-[13.5px] tracking-wide transition-[border-color,background-color,color,transform] duration-200 active:scale-[0.98]',
+                    'inline-flex min-h-12 items-center gap-2 rounded-full border px-7 text-[14px] tracking-wide transition-[border-color,background-color,color,transform] duration-200 hover:-translate-y-px active:scale-[0.98]',
                     isFav
                       ? 'border-rose-400/60 bg-rose-500/15 text-rose-200'
                       : 'border-white/20 bg-black/25 text-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:border-white/40 hover:text-white'
@@ -433,13 +434,13 @@ function HeroCarousel({ onPick, fav }: { onPick: (t: string) => void; fav: Retur
             </div>
 
             <div key={current.id} className="hero-enter hidden justify-self-end md:block">
-              <div className="relative w-[240px] rotate-[1.5deg] transition-transform duration-500 hover:rotate-0 hover:scale-[1.02] lg:w-[264px]">
+              <div className="relative w-[248px] rotate-[1.5deg] transition-transform duration-500 hover:rotate-0 hover:scale-[1.03] lg:w-[276px]">
                 {/* 光晕用多段透明渐变代替 blur-2xl 滤镜 */}
                 <div
                   aria-hidden
                   className="absolute -inset-8 rounded-[2.5rem] bg-[radial-gradient(70%_70%_at_30%_20%,rgba(124,92,255,0.38),transparent_70%),radial-gradient(70%_70%_at_80%_90%,rgba(34,211,238,0.26),transparent_70%)]"
                 />
-                <div className="relative aspect-[2/3] overflow-hidden rounded-2xl shadow-[0_30px_80px_-24px_rgba(0,0,0,.9)] ring-1 ring-inset ring-white/25">
+                <div className="relative aspect-[2/3] overflow-hidden rounded-[22px] shadow-[0_36px_90px_-24px_rgba(0,0,0,.92),0_18px_44px_-18px_rgba(124,92,255,0.5)] ring-1 ring-inset ring-white/30">
                   {current.cover && (
                     <SmartImage url={current.cover} mode={imageProxyMode} customProxy={customImageProxy} alt={current.title} loading="eager" fetchPriority="high" className="h-full w-full object-cover" />
                   )}
@@ -555,7 +556,7 @@ function CategoryRow({
   return (
     <RowShell id={row.id} title={row.title} en={row.en} sub={row.sub} index={index} shellRef={nearRef} busy={query.isFetching}>
       {query.isError && items.length === 0 ? (
-        <div className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-5 text-sm text-white/55">
+        <div className="flex w-full items-center gap-3 rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.06] to-white/[0.02] px-5 py-6 text-sm text-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
           <span>「{row.title}」加载失败</span>
           <button
             onClick={() => void query.refetch()}
@@ -568,7 +569,7 @@ function CategoryRow({
         ? Array.from({ length: 9 }).map((_, i) => (
             // 骨架与真实海报卡同尺寸（aspect-[2/3] + 底部标题区），数据到达不跳动
             <div key={i} aria-hidden className="w-[124px] shrink-0 sm:w-[152px] lg:w-[160px]">
-              <div className="skeleton relative aspect-[2/3] overflow-hidden rounded-[18px] bg-white/[0.05] ring-1 ring-inset ring-white/10 sm:rounded-2xl">
+              <div className="skeleton relative aspect-[2/3] overflow-hidden rounded-[20px] bg-gradient-to-b from-white/[0.07] to-white/[0.03] ring-1 ring-inset ring-white/10 sm:rounded-[22px]">
                 <div className="absolute inset-x-0 bottom-0 space-y-1.5 p-3">
                   <div className="h-3 w-2/3 rounded-full bg-white/10" />
                   <div className="h-3 w-1/3 rounded-full bg-white/[0.07]" />
@@ -696,8 +697,8 @@ function RowShell({
           <div className="flex items-center gap-3">
             {/* 极光竖线锚点：标题层级一眼可扫 */}
             <span aria-hidden className="h-6 w-[3px] shrink-0 rounded-full bg-gradient-to-b from-violet-400 to-cyan-300 shadow-[0_0_12px_rgba(124,92,255,0.65)] sm:h-7" />
-            <h2 className="truncate font-display text-[22px] leading-none text-white sm:text-[26px]">{title}</h2>
-            {sub && <span className="hidden truncate text-[11.5px] tracking-wide text-white/40 min-[420px]:block">{sub}</span>}
+            <h2 className="truncate font-display text-[23px] font-semibold leading-none tracking-tight text-white sm:text-[28px]">{title}</h2>
+            {sub && <span className="hidden truncate rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] tracking-wide text-white/45 min-[420px]:block">{sub}</span>}
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -705,7 +706,7 @@ function RowShell({
             onClick={() => scrollTo(-640)}
             disabled={!canLeft}
             aria-label={`${title}向左滚动`}
-            className="grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-white/55 transition-[border-color,color,opacity,transform] duration-200 hover:border-violet-400/40 hover:text-white active:scale-95 disabled:pointer-events-none disabled:opacity-25"
+            className="grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-gradient-to-b from-white/[0.08] to-white/[0.02] text-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] transition-[border-color,color,opacity,transform] duration-200 hover:-translate-y-px hover:border-violet-400/50 hover:text-white active:scale-95 disabled:pointer-events-none disabled:opacity-25"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2}><path d="M15 19l-7-7 7-7" /></svg>
           </button>
@@ -713,7 +714,7 @@ function RowShell({
             onClick={() => scrollTo(640)}
             disabled={!canRight}
             aria-label={`${title}向右滚动`}
-            className="grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-white/55 transition-[border-color,color,opacity,transform] duration-200 hover:border-violet-400/40 hover:text-white active:scale-95 disabled:pointer-events-none disabled:opacity-25"
+            className="grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-gradient-to-b from-white/[0.08] to-white/[0.02] text-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] transition-[border-color,color,opacity,transform] duration-200 hover:-translate-y-px hover:border-violet-400/50 hover:text-white active:scale-95 disabled:pointer-events-none disabled:opacity-25"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2}><path d="M9 5l7 7-7 7" /></svg>
           </button>

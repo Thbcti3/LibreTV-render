@@ -275,7 +275,7 @@ function HomeContent() {
                     ? // 展开时：外框（含上圆角）沿用输入框的聚焦样式不变，只把底边改为内部分隔线，
                       // 使输入区在展开状态下仍是边界清晰的独立输入框，而非与列表糊成一片
                       'rounded-t-2xl rounded-b-none border-accent border-b-line bg-surface-raised'
-                    : 'rounded-2xl glass !border-white/20 shadow-[0_18px_44px_-20px_rgba(124,92,255,0.55)] focus-within:!border-cyan-300/45 focus-within:ring-2 focus-within:ring-violet-400/30'
+                    : 'rounded-[20px] glass !border-white/20 shadow-[0_22px_52px_-20px_rgba(124,92,255,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] focus-within:!border-cyan-300/55 focus-within:ring-2 focus-within:ring-violet-400/35 focus-within:shadow-[0_26px_60px_-20px_rgba(34,211,238,0.55)]'
                 )}
               >
                 <input
@@ -324,7 +324,7 @@ function HomeContent() {
                     /* 极光渐变主按钮，与 Hero CTA 同一视觉语言 */
                     'aurora-cta btn-primary min-h-[52px] shrink-0 px-5 font-semibold text-white',
                     '!rounded-l-none',
-                    searchHistory.visible ? '!rounded-tr-2xl !rounded-br-none' : '!rounded-r-2xl'
+                    searchHistory.visible ? '!rounded-tr-[20px] !rounded-br-none' : '!rounded-r-[20px]'
                   )}
                 >
                   <Icon name="search" className="w-4 h-4" />
@@ -500,7 +500,7 @@ function ResultsSkeleton() {
 /** 无点播源 / 未勾选点播源时的引导（替代旧版首屏静默空白） */
 function NoSourceGuide({ hasSources = false }: { hasSources?: boolean }) {
   return (
-    <div className="mx-auto max-w-lg rounded-3xl border border-dashed border-white/15 bg-white/[0.02] p-8 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] sm:p-12">
+    <div className="mx-auto max-w-lg rounded-[28px] border border-dashed border-white/15 bg-gradient-to-b from-violet-400/[0.07] via-white/[0.02] to-transparent p-8 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_30px_70px_-36px_rgba(124,92,255,0.7)] sm:p-12">
       <h3 className="mb-2.5 font-display text-lg text-content">{hasSources ? '尚未勾选点播源' : '先添加一个点播源'}</h3>
       <p className="text-sm leading-relaxed text-muted">
         {hasSources ? (

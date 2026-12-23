@@ -90,14 +90,15 @@ export function SiteFooter() {
   const { version } = useAuth();
   const upstreamUpdate = useUpstreamUpdate(version);
   return (
-    <footer className="safe-px relative mt-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-10">
+    <footer className="safe-px relative mt-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-12">
       {/* 顶部极光发丝线：两端淡出，替代生硬的整条边框 */}
       <div
         aria-hidden
-        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/35 to-transparent"
+        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/45 to-transparent"
       />
-      <div className="flex flex-col items-center gap-2 text-center">
-        <p className="font-display text-[15px] tracking-wide text-muted">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(46%_100%_at_50%_0%,rgba(124,92,255,0.13),transparent_72%)]" />
+      <div className="relative flex flex-col items-center gap-2.5 text-center">
+        <p className="font-display text-[17px] font-semibold tracking-wide text-muted">
           Libre
           <span className="bg-gradient-to-r from-violet-400 to-cyan-300 bg-clip-text text-transparent">TV</span>
           <span className="ml-2.5 text-[11px] font-normal tracking-[0.22em] text-faint">极光影院 · 发现下一部好片</span>

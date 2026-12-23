@@ -40,7 +40,7 @@ function PosterCardBase({
   return (
     <div
       className={cn(
-        'poster-tile spotlight group relative aspect-[2/3] w-full cursor-pointer overflow-hidden rounded-[18px] bg-white/[0.04] sm:rounded-2xl',
+        'poster-tile spotlight group relative aspect-[2/3] w-full cursor-pointer overflow-hidden rounded-[20px] bg-white/[0.04] sm:rounded-[22px]',
         'ring-1 ring-inset ring-white/10',
         className
       )}
@@ -66,7 +66,7 @@ function PosterCardBase({
           mode={imageProxyMode}
           customProxy={customImageProxy}
           alt={title}
-          className="h-full w-full object-cover group-hover:scale-[1.05]"
+          className="h-full w-full object-cover saturate-[1.05] group-hover:scale-[1.07]"
           onExhausted={() => setFailed(true)}
         />
       ) : (
@@ -77,22 +77,22 @@ function PosterCardBase({
 
       {/* 底部渐隐 + 标题：三段渐变让标题区压得住亮色海报，又不糊成黑块。
           徽标用实底 + 描边代替逐卡 backdrop-blur（一行 18 张同时模糊很吃性能） */}
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/[0.92] via-black/50 to-transparent px-3 pb-2.5 pt-10">
+      <div className="absolute inset-x-0 bottom-0 z-[2] bg-gradient-to-t from-black/[0.94] via-black/55 to-transparent px-3 pb-3 pt-12 transition-transform duration-300 group-hover:-translate-y-0.5">
         {rating && (
-          <span className="mb-1.5 inline-flex items-center gap-0.5 rounded-full bg-black/55 px-1.5 py-[2px] text-[10.5px] font-semibold tabular-nums text-amber-300 ring-1 ring-inset ring-amber-300/30">
+          <span className="mb-1.5 inline-flex items-center gap-0.5 rounded-full bg-gradient-to-b from-amber-400/25 to-black/55 px-2 py-[3px] text-[10.5px] font-bold tabular-nums text-amber-200 ring-1 ring-inset ring-amber-300/40">
             <svg viewBox="0 0 24 24" className="h-2.5 w-2.5" fill="currentColor" aria-hidden>
               <path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z" />
             </svg>
             {rating}
           </span>
         )}
-        <p className="truncate text-[13px] font-medium leading-snug text-white/95" title={title}>
+        <p className="truncate text-[13px] font-semibold leading-snug tracking-[0.01em] text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.6)]" title={title}>
           {title}
         </p>
       </div>
 
       {badge && (
-        <span className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-[3px] text-[10px] font-medium tracking-wide text-white/90 ring-1 ring-inset ring-white/15">
+        <span className="absolute left-2 top-2 z-[2] rounded-full bg-black/60 px-2.5 py-[3px] text-[10px] font-semibold tracking-wide text-white/90 ring-1 ring-inset ring-white/20">
           {badge}
         </span>
       )}
@@ -114,7 +114,7 @@ function PosterCardBase({
           }}
           aria-label={faved ? '取消追剧' : '加入追剧'}
           /* 外层 40px 触摸目标，视觉圆钮 28px，不压海报；已收藏时常显（触屏无 hover） */
-          className="poster-overlay absolute right-0.5 top-0.5 grid h-10 w-10 place-items-center"
+          className="poster-overlay absolute right-0.5 top-0.5 z-[3] grid h-10 w-10 place-items-center"
           style={faved ? { opacity: 1, transform: 'none' } : undefined}
         >
           <span

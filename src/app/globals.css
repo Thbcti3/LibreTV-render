@@ -579,3 +579,140 @@ html:not(.dark) .card {
   .poster-tile:hover, .poster-tile:active { transform: none; }
   .smart-img { opacity: 1; }
 }
+
+
+/* ===== 电影感精修（第三轮美化） =====
+ * 方向：更深的影院底色 + 紫→青→玫红极光 + 金色评分点缀。
+ * 全部动画只走 transform/opacity；光晕靠多层径向渐变，不新增大面积 blur。 */
+
+/* 全站底：顶部极光、底部微光、中心暗角，层次更立体 */
+.aurora-shell::before {
+  background:
+    radial-gradient(72% 46% at 8% -4%, rgba(124, 92, 255, 0.20), transparent 64%),
+    radial-gradient(56% 42% at 92% 6%, rgba(34, 211, 238, 0.14), transparent 66%),
+    radial-gradient(46% 34% at 58% 30%, rgba(244, 114, 182, 0.07), transparent 72%),
+    radial-gradient(90% 60% at 50% 112%, rgba(91, 140, 255, 0.10), transparent 68%),
+    linear-gradient(180deg, #04050b 0%, #070912 38%, #05060d 72%, #04050a 100%);
+}
+.aurora-glow {
+  background:
+    radial-gradient(46% 44% at 14% 12%, rgba(139, 92, 246, 0.40), rgba(124, 92, 255, 0.13) 46%, transparent 72%),
+    radial-gradient(40% 40% at 84% 6%, rgba(34, 211, 238, 0.30), rgba(34, 211, 238, 0.09) 46%, transparent 70%),
+    radial-gradient(38% 32% at 52% 36%, rgba(244, 114, 182, 0.16), transparent 72%),
+    radial-gradient(30% 26% at 68% 52%, rgba(251, 191, 36, 0.05), transparent 70%);
+}
+.aurora-noise { opacity: 0.05; }
+
+/* 顶栏/分类条：底部极光发丝线 + 更深邃的底 */
+.glass-bar {
+  background: linear-gradient(180deg, rgba(7, 9, 18, 0.92) 0%, rgba(7, 9, 18, 0.82) 100%);
+  border-bottom: 1px solid transparent;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05), 0 14px 36px -20px rgba(0, 0, 0, 0.9);
+}
+.cat-bar {
+  background: linear-gradient(180deg, rgba(7, 9, 18, 0.94), rgba(6, 7, 15, 0.92));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 20px 40px -26px rgba(0, 0, 0, 0.95);
+}
+/* 数据条等面板：渐变描边感（内高光 + 顶部极光线由组件内 span 提供） */
+.aurora-panel {
+  background:
+    linear-gradient(180deg, rgba(28, 30, 54, 0.72) 0%, rgba(11, 13, 26, 0.86) 100%);
+  border-color: rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -18px 34px -24px rgba(124, 92, 255, 0.45),
+    0 28px 56px -30px rgba(0, 0, 0, 0.95);
+}
+
+/* 分类胶囊：选中态三色渐变 + 光晕；未选 hover 微上浮 */
+.pill-tab { letter-spacing: 0.01em; }
+@media (hover: hover) and (pointer: fine) {
+  .pill-tab:hover { transform: translateY(-1px); }
+}
+.pill-tab[data-active='true'] {
+  background: linear-gradient(120deg, #8b5cff 0%, #5b8cff 55%, #22d3ee 115%);
+  box-shadow: 0 12px 30px -12px rgba(124, 92, 255, 0.95), 0 4px 14px -6px rgba(34, 211, 238, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  font-weight: 600;
+}
+
+/* 海报卡：更深的投影、hover 扫光 + 抬升；扫光只动 transform */
+.poster-tile {
+  box-shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.poster-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, 0.14) 48%, transparent 64%);
+  transform: translateX(-120%);
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .poster-tile:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 30px 60px -20px rgba(124, 92, 255, 0.55), 0 18px 36px -18px rgba(0, 0, 0, 0.9),
+      0 0 0 1px rgba(255, 255, 255, 0.14);
+  }
+  .poster-tile:hover::before { transform: translateX(120%); }
+}
+
+/* 主 CTA：三色渐变 + 顶部高光，hover 光带平移（background-position） */
+.aurora-cta {
+  background: linear-gradient(115deg, #8b5cff 0%, #5b8cff 46%, #22d3ee 100%);
+  background-size: 170% 100%;
+  box-shadow: 0 16px 42px -14px rgba(124, 92, 255, 0.95), 0 6px 18px -8px rgba(34, 211, 238, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -10px 18px -12px rgba(0, 0, 0, 0.45);
+}
+
+/* 章节眉题/发丝线：极光渐变，排版更精致 */
+.section-index { color: rgba(196, 181, 253, 0.55); font-weight: 600; }
+.hairline {
+  background: linear-gradient(90deg, rgba(167, 139, 250, 0.55), rgba(34, 211, 238, 0.28), transparent);
+}
+
+/* 骨架微光更柔和、带一点极光色 */
+.skeleton::after {
+  background: linear-gradient(100deg, transparent 22%, rgba(167, 139, 250, 0.14) 44%, rgba(148, 197, 255, 0.18) 54%, transparent 78%);
+}
+
+/* 品牌渐变字与选区、进度条统一三色 */
+.brand-gradient { background: linear-gradient(92deg, #a78bfa, #38bdf8 55%, #f472b6); -webkit-background-clip: text; background-clip: text; }
+.scroll-progress { background: linear-gradient(90deg, #8b5cff, #38bdf8 60%, #f472b6); height: 2.5px; }
+
+/* Hero 大标题：轻微字距收紧 + 更柔和的投影（组件内 drop-shadow 仍生效） */
+.hero-title { letter-spacing: -0.015em; text-shadow: 0 6px 44px rgba(0, 0, 0, 0.55); }
+
+/* 数据条数字：极光渐变字 */
+.stat-value {
+  background: linear-gradient(180deg, #ffffff 8%, #c4b5fd 58%, #67e8f9 125%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 浅色主题兜底：极光底换成柔和浅色，面板/分类条不发黑 */
+html:not(.dark) .aurora-shell::before {
+  background:
+    radial-gradient(72% 46% at 8% -4%, rgba(167, 139, 250, 0.20), transparent 64%),
+    radial-gradient(56% 42% at 92% 6%, rgba(56, 189, 248, 0.16), transparent 66%),
+    linear-gradient(180deg, #f4f6fb 0%, #eef1f8 55%, #f6f7f9 100%);
+}
+html:not(.dark) .aurora-glow { opacity: 0.55; }
+html:not(.dark) .cat-bar {
+  background: rgba(255, 255, 255, 0.9);
+  border-top-color: rgba(15, 23, 42, 0.06);
+  border-bottom-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 16px 34px -26px rgba(15, 23, 42, 0.35);
+}
+html:not(.dark) .aurora-panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(248, 250, 252, 0.9));
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 20px 44px -30px rgba(15, 23, 42, 0.35);
+}
+html:not(.dark) .section-index { color: rgba(109, 40, 217, 0.55); }
+html:not(.dark) .poster-tile { box-shadow: 0 14px 30px -18px rgba(15, 23, 42, 0.35); }
+
+@media (prefers-reduced-motion: reduce) {
+  .poster-tile::before { display: none; }
+}
