@@ -9,11 +9,11 @@ services:
     autoDeploy: true
     envVars:
       - key: PASSWORD
-        value: "13622"
+        sync: false
       - key: ADMIN_USER
-        value: "1362280"
+        sync: false
       - key: ADMIN_PASSWORD
-        value: "Aa230702"
+        sync: false
       - key: DEFAULT_RECOMMEND_SOURCE
         value: douban
       - key: SEARCH_MAX_PAGES

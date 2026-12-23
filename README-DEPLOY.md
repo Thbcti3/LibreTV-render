@@ -1,9 +1,9 @@
 # 部署到 Render（免费，不依赖你的电脑）
 
-这个文件夹已经是「可以直接上 Render」的完整项目：100 个点播源、看片密码、管理后台、首页样式全都在里面。
+这个文件夹已经是「可以直接上 Render」的完整项目：100 个点播源、看片密码见 Render 环境变量 PASSWORD。
 
-- 看片密码：`13622`
-- 管理后台：`/admin`，账号 `1362280`，密码 `Aa230702`
+- 看片密码见 Render 环境变量 PASSWORD`13622`
+- 管理后台：`/admin`，账号 `见 Render 环境变量 ADMIN_USER`，密码 `见 Render 环境变量 ADMIN_PASSWORD`
 
 ---
 
@@ -56,7 +56,7 @@ GitHub 网页单次最多传 100 个文件，所以分 4 批拖：
 https://libretv-xxxx.onrender.com
 ```
 
-- 打开就是首页，输密码 `13622`
+- 打开就是首页，输密码 `见 Render 环境变量 PASSWORD`
 - 后台：`https://libretv-xxxx.onrender.com/admin`
 
 ---
