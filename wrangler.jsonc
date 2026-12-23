@@ -15,9 +15,6 @@
     "enabled": true
   },
   "vars": {
-    "PASSWORD": "13622",
-    "ADMIN_USER": "1362280",
-    "ADMIN_PASSWORD": "Aa230702",
     "DEFAULT_RECOMMEND_SOURCE": "douban",
     "SEARCH_MAX_PAGES": "1",
     "SEARCH_SOURCE_TIMEOUT_MS": "6000",
