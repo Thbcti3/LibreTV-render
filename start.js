@@ -22,11 +22,11 @@ process.env.DEFAULT_SOURCES = JSON.stringify(
   sources.map((s) => ({ name: s.name, url: s.url.replace(/\/+$/, ''), ...(s.detail ? { detail: s.detail } : {}) }))
 )
 // 访问密码：首次打开需输入
-process.env.PASSWORD = process.env.PASSWORD || '13622'
+process.env.PASSWORD = process.env.PASSWORD || ''
 
 // 后台管理员账号（/admin）
-process.env.ADMIN_USER = process.env.ADMIN_USER || '1362280'
-process.env.ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Aa230702'
+process.env.ADMIN_USER = process.env.ADMIN_USER || 'admin'
+process.env.ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || ''
 
 process.env.PORT = process.env.PORT || '8080'
 process.env.HOSTNAME = process.env.HOSTNAME || '0.0.0.0'
