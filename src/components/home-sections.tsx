@@ -114,10 +114,13 @@ export function HomeSections({ onPick }: { onPick: (title: string) => void }) {
       <StatsBar favCount={fav.items.length} />
       <HotSearchBar onPick={onPick} />
 
-      {/* 分类条 */}
-      <div className="sticky top-[52px] z-30 mt-8">
-        <div className="flex items-center gap-2 border-y border-white/10 bg-[#06070f]/90 py-2.5 backdrop-blur-md">
-          <nav aria-label="首页分类" className="scrollbar-none flex flex-1 items-center gap-0.5 overflow-x-auto">
+      {/* 分类条：全幅出血、贴顶栏下沿（顶栏 h-14）；右侧渐隐提示可横滑 */}
+      <div className="sticky top-14 z-30 -mx-4 mt-8">
+        <div className="cat-bar flex items-center gap-2 px-4 py-2">
+          <nav
+            aria-label="首页分类"
+            className="mask-fade-r row-scroller scrollbar-none flex flex-1 items-center gap-1 overflow-x-auto pr-10"
+          >
             {TABS.map((t) => (
               <button
                 key={t.id}
@@ -126,7 +129,7 @@ export function HomeSections({ onPick }: { onPick: (title: string) => void }) {
                 onFocus={() => prefetchRow(t.id)}
                 data-active={tab === t.id}
                 aria-current={tab === t.id ? 'true' : undefined}
-                className="pill-tab shrink-0 rounded-lg px-3 py-1 text-[12.5px] font-medium text-white/55 hover:text-white"
+                className="pill-tab inline-flex min-h-10 shrink-0 items-center rounded-full px-3.5 text-[13px] font-medium text-white/55 hover:bg-white/[0.06] hover:text-white"
               >
                 {t.label}
               </button>
@@ -135,7 +138,7 @@ export function HomeSections({ onPick }: { onPick: (title: string) => void }) {
           <button
             onClick={randomPick}
             aria-label="随机打开一部热门影片"
-            className="flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1 text-[11.5px] text-white/60 transition hover:border-white/25 hover:text-white"
+            className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 text-[12px] text-white/65 transition-[border-color,background-color,color,transform] duration-200 hover:border-violet-400/40 hover:text-white active:scale-95"
           >
             <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2}>
               <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
@@ -145,7 +148,7 @@ export function HomeSections({ onPick }: { onPick: (title: string) => void }) {
         </div>
       </div>
 
-      <div className="mt-10 space-y-14">
+      <div className="mt-9 space-y-12 sm:mt-12 sm:space-y-16">
         <ContinueRow />
         <FavRow fav={fav} onPick={onPick} />
         {ROWS.map((row, i) => (
@@ -174,12 +177,20 @@ function StatsBar({ favCount }: { favCount: number }) {
   return (
     <dl
       aria-label="站点数据"
-      className="mt-6 grid grid-cols-5 divide-x divide-white/10 rounded-2xl border border-white/10 bg-white/[0.03] py-3"
+      /* 桌面端上浮叠进 Hero 底部渐隐区，衔接更顺；移动端正常排布避免压住轮播控件 */
+      className="aurora-panel relative z-10 mt-6 grid grid-cols-5 divide-x divide-white/[0.07] overflow-hidden rounded-2xl py-4 sm:-mt-10"
     >
+      {/* 顶部极光细线 */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/50 to-transparent"
+      />
       {stats.map((st) => (
-        <div key={st.label} className="flex flex-col-reverse px-2 text-center">
-          <dt className="mt-1.5 text-[10.5px] tracking-wider text-white/40">{st.label}</dt>
-          <dd className="font-display text-lg leading-none text-white tabular-nums sm:text-xl">{st.value}</dd>
+        <div key={st.label} className="flex flex-col-reverse px-1 text-center sm:px-2">
+          <dt className="mt-2 text-[10px] tracking-[0.18em] text-white/40 sm:text-[10.5px]">{st.label}</dt>
+          <dd className="bg-gradient-to-b from-white to-white/70 bg-clip-text font-display text-[19px] leading-none tabular-nums text-transparent sm:text-[22px]">
+            {st.value}
+          </dd>
         </div>
       ))}
     </dl>
@@ -196,19 +207,22 @@ function HotSearchBar({ onPick }: { onPick: (title: string) => void }) {
   const terms = useMemo(() => (query.data?.items ?? []).slice(0, 10), [query.data]);
   if (terms.length === 0) return null;
   return (
-    <div className="mt-5 flex items-center gap-2">
-      <span className="flex shrink-0 items-center gap-1 text-[11.5px] font-medium tracking-wider text-white/45">
+    <div className="mt-5 flex items-center gap-2.5">
+      <span className="flex shrink-0 items-center gap-1.5 text-[11.5px] font-medium tracking-[0.14em] text-white/50">
         <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-rose-400" fill="currentColor" aria-hidden>
           <path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z" />
         </svg>
         热门搜索
       </span>
-      <div className="scrollbar-none flex flex-1 items-center gap-1.5 overflow-x-auto py-0.5" aria-label="热门搜索词条">
+      <div
+        className="mask-fade-r row-scroller scrollbar-none flex flex-1 items-center gap-2 overflow-x-auto py-1 pr-10"
+        aria-label="热门搜索词条"
+      >
         {terms.map((t, i) => (
           <button
             key={t.id}
             onClick={() => onPick(t.title)}
-            className="shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[12px] text-white/70 transition hover:border-violet-400/50 hover:text-white"
+            className="inline-flex min-h-10 shrink-0 items-center rounded-full border border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.03] px-3.5 text-[12.5px] text-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-[border-color,color,transform] duration-200 hover:-translate-y-px hover:border-violet-400/50 hover:text-white active:scale-95"
           >
             <span className={cn('mr-1.5 font-semibold tabular-nums', i < 3 ? 'text-rose-400' : 'text-white/30')}>
               {i + 1}
@@ -304,25 +318,29 @@ function HeroCarousel({ onPick, fav }: { onPick: (t: string) => void; fav: Retur
     >
       <div className="absolute inset-0">
         {current?.cover && (
-          <SmartImage url={current.cover} mode={imageProxyMode} customProxy={customImageProxy} alt="" loading="eager" fetchPriority="high" className="kenburns h-full w-full object-cover opacity-70" />
+          <SmartImage url={current.cover} mode={imageProxyMode} customProxy={customImageProxy} alt="" loading="eager" fetchPriority="high" className="kenburns h-full w-full object-cover opacity-75" />
         )}
-        <div className="absolute inset-0 bg-[#06070f]/72" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#06070f] via-[#06070f]/70 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#06070f] via-transparent to-[#06070f]/60" />
+        {/* 压暗分层：整体轻压 + 左侧保文字对比 + 顶部收边；不再用 mix-blend-screen（全幅混合合成贵） */}
+        <div className="absolute inset-0 bg-[#06070f]/55" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#06070f] via-[#06070f]/55 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#06070f]/70 via-transparent to-transparent" />
         <div
-          className="absolute inset-0 opacity-50 mix-blend-screen"
+          className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(42% 55% at 14% 22%, rgba(124,92,255,.50), transparent 70%), radial-gradient(38% 48% at 82% 10%, rgba(34,211,238,.30), transparent 70%)',
+              'radial-gradient(42% 55% at 14% 22%, rgba(124,92,255,.34), transparent 70%), radial-gradient(38% 48% at 82% 10%, rgba(34,211,238,.20), transparent 70%)',
           }}
         />
+        {/* 底部渐隐到页面底色，与数据条/分类条无缝衔接 */}
+        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#06070f] via-[#06070f]/72 to-transparent" />
       </div>
 
-      <div className="relative mx-auto flex h-[62vh] min-h-[440px] max-w-[1400px] items-center px-6">
+      <div className="relative mx-auto flex h-[min(74svh,640px)] min-h-[480px] max-w-[1400px] items-center px-5 pb-8 pt-6 sm:px-6 sm:pb-16 md:h-[68vh] md:max-h-[720px] md:min-h-[540px]">
         {current ? (
           <div className="grid w-full grid-cols-1 items-center gap-10 md:grid-cols-[1.15fr_0.85fr]">
-            <div>
-              <div className="mb-5 flex items-center gap-3">
+            {/* key 随切片变化触发入场动画；hover/聚焦时轮播暂停，不会抢走焦点 */}
+            <div key={current.id} className="hero-enter max-w-2xl">
+              <div className="mb-4 flex items-center gap-3 sm:mb-5">
                 <span className="section-index">
                   {String(index + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
                 </span>
@@ -330,21 +348,30 @@ function HeroCarousel({ onPick, fav }: { onPick: (t: string) => void; fav: Retur
                 <span className="text-[10px] uppercase tracking-[0.32em] text-white/45">Editor&apos;s Pick</span>
               </div>
 
-              <h1 className="font-display text-[clamp(2.4rem,6vw,5rem)] leading-[1.04] text-white drop-shadow-[0_18px_60px_rgba(0,0,0,.75)]">
+              <h1 className="line-clamp-2 font-display text-[clamp(2.3rem,8vw,4.75rem)] leading-[1.08] tracking-tight text-white [text-wrap:balance] drop-shadow-[0_18px_60px_rgba(0,0,0,.75)]">
                 {current.title}
               </h1>
 
-              <div className="mt-5 flex flex-wrap items-center gap-3 text-[12px] text-white/55">
-                <span className="rounded border border-white/20 px-1.5 py-0.5">{current.isTv ? '剧集' : '电影'}</span>
-                {current.rating && <span className="font-semibold text-amber-300">★ {current.rating}</span>}
-                <span className="hairline w-8" />
-                <span className="tracking-wide">豆瓣精选 · 极光推荐</span>
+              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] text-white/60 sm:mt-6">
+                <span className="inline-flex items-center rounded-full border border-white/20 bg-black/30 px-2.5 py-1 font-medium text-white/80">
+                  {current.isTv ? '剧集' : '电影'}
+                </span>
+                {current.rating && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/25 bg-amber-400/10 px-2.5 py-1 font-semibold tabular-nums text-amber-300">
+                    <svg viewBox="0 0 24 24" className="h-3 w-3" fill="currentColor" aria-hidden>
+                      <path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z" />
+                    </svg>
+                    {current.rating}
+                  </span>
+                )}
+                <span aria-hidden className="h-1 w-1 rounded-full bg-white/30" />
+                <span className="tracking-[0.14em]">豆瓣精选 · 极光推荐</span>
               </div>
 
-              <div className="mt-9 flex items-center gap-3">
+              <div className="mt-8 flex flex-wrap items-center gap-3 sm:mt-9">
                 <button
                   onClick={() => onPick(current.title)}
-                  className="aurora-cta inline-flex items-center gap-2 rounded-full px-7 py-3 text-[13px] font-semibold tracking-wide text-white"
+                  className="aurora-cta inline-flex min-h-11 items-center gap-2 rounded-full px-7 text-[13.5px] font-semibold tracking-wide text-white"
                 >
                   <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
                   立即观看
@@ -352,8 +379,10 @@ function HeroCarousel({ onPick, fav }: { onPick: (t: string) => void; fav: Retur
                 <button
                   onClick={() => fav.toggle({ title: current.title, pic: current.cover, rating: current.rating })}
                   className={cn(
-                    'inline-flex items-center gap-2 rounded-full border px-6 py-3 text-[13px] tracking-wide transition',
-                    isFav ? 'border-rose-400/60 bg-rose-500/15 text-rose-200' : 'border-white/20 text-white/75 hover:border-white/40 hover:text-white'
+                    'inline-flex min-h-11 items-center gap-2 rounded-full border px-6 text-[13.5px] tracking-wide transition-[border-color,background-color,color,transform] duration-200 active:scale-[0.98]',
+                    isFav
+                      ? 'border-rose-400/60 bg-rose-500/15 text-rose-200'
+                      : 'border-white/20 bg-black/25 text-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:border-white/40 hover:text-white'
                   )}
                 >
                   <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill={isFav ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={1.8}>
@@ -363,11 +392,11 @@ function HeroCarousel({ onPick, fav }: { onPick: (t: string) => void; fav: Retur
                 </button>
               </div>
 
-              <div className="mt-8 flex items-center gap-1">
+              <div className="mt-7 flex items-center gap-1.5 sm:mt-8">
                 <button
                   onClick={() => go(-1)}
                   aria-label="上一张推荐"
-                  className="rounded-full border border-white/15 p-2 text-white/60 transition hover:border-white/40 hover:text-white"
+                  className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-black/20 text-white/65 transition-[border-color,color,transform] duration-200 hover:border-white/40 hover:text-white active:scale-95"
                 >
                   <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2}><path d="M15 19l-7-7 7-7" /></svg>
                 </button>
@@ -377,12 +406,15 @@ function HeroCarousel({ onPick, fav }: { onPick: (t: string) => void; fav: Retur
                     onClick={() => setIndex(i)}
                     aria-label={`第 ${i + 1} 张：${s.title}`}
                     aria-current={i === index ? 'true' : undefined}
-                    className="group px-1 py-3"
+                    className="group flex h-10 items-center px-1"
                   >
+                    {/* 固定宽度 + scaleX 伸缩，只动 transform，不逐帧改 width 触发布局 */}
                     <span
                       className={cn(
-                        'block h-[2px] rounded-full transition-all duration-500',
-                        i === index ? 'w-10 bg-gradient-to-r from-violet-400 to-cyan-300' : 'w-4 bg-white/25 group-hover:bg-white/50'
+                        'block h-[3px] w-10 origin-left rounded-full transition-[transform,background-color] duration-500',
+                        i === index
+                          ? 'scale-x-100 bg-gradient-to-r from-violet-400 to-cyan-300 shadow-[0_0_10px_rgba(124,92,255,0.7)]'
+                          : 'scale-x-[0.35] bg-white/25 group-hover:bg-white/50'
                       )}
                     />
                   </button>
@@ -390,7 +422,7 @@ function HeroCarousel({ onPick, fav }: { onPick: (t: string) => void; fav: Retur
                 <button
                   onClick={() => go(1)}
                   aria-label="下一张推荐"
-                  className="rounded-full border border-white/15 p-2 text-white/60 transition hover:border-white/40 hover:text-white"
+                  className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-black/20 text-white/65 transition-[border-color,color,transform] duration-200 hover:border-white/40 hover:text-white active:scale-95"
                 >
                   <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2}><path d="M9 5l7 7-7 7" /></svg>
                 </button>
@@ -400,10 +432,14 @@ function HeroCarousel({ onPick, fav }: { onPick: (t: string) => void; fav: Retur
               </div>
             </div>
 
-            <div className="hidden justify-self-end md:block">
-              <div className="relative w-[240px] rotate-[1.5deg] transition-transform duration-500 hover:rotate-0 hover:scale-[1.02]">
-                <div className="absolute -inset-4 rounded-3xl bg-gradient-to-br from-violet-500/30 to-cyan-400/20 blur-2xl" />
-                <div className="relative aspect-[2/3] overflow-hidden rounded-2xl ring-1 ring-white/20 shadow-[0_30px_80px_-24px_rgba(0,0,0,.9)]">
+            <div key={current.id} className="hero-enter hidden justify-self-end md:block">
+              <div className="relative w-[240px] rotate-[1.5deg] transition-transform duration-500 hover:rotate-0 hover:scale-[1.02] lg:w-[264px]">
+                {/* 光晕用多段透明渐变代替 blur-2xl 滤镜 */}
+                <div
+                  aria-hidden
+                  className="absolute -inset-8 rounded-[2.5rem] bg-[radial-gradient(70%_70%_at_30%_20%,rgba(124,92,255,0.38),transparent_70%),radial-gradient(70%_70%_at_80%_90%,rgba(34,211,238,0.26),transparent_70%)]"
+                />
+                <div className="relative aspect-[2/3] overflow-hidden rounded-2xl shadow-[0_30px_80px_-24px_rgba(0,0,0,.9)] ring-1 ring-inset ring-white/25">
                   {current.cover && (
                     <SmartImage url={current.cover} mode={imageProxyMode} customProxy={customImageProxy} alt={current.title} loading="eager" fetchPriority="high" className="h-full w-full object-cover" />
                   )}
@@ -412,7 +448,19 @@ function HeroCarousel({ onPick, fav }: { onPick: (t: string) => void; fav: Retur
             </div>
           </div>
         ) : (
-          <div className="h-40 w-full animate-pulse rounded-2xl bg-white/5" />
+          /* 骨架对齐 Hero 文案结构（眉题/大标题/元信息/按钮），微光扫过而非整块脉冲 */
+          <div aria-hidden className="w-full max-w-2xl">
+            <div className="skeleton h-3 w-40 rounded-full bg-white/[0.07]" />
+            <div className="skeleton mt-6 h-14 w-4/5 rounded-2xl bg-white/[0.07] sm:h-[72px]" />
+            <div className="mt-6 flex gap-3">
+              <div className="skeleton h-6 w-16 rounded-full bg-white/[0.07]" />
+              <div className="skeleton h-6 w-20 rounded-full bg-white/[0.07]" />
+            </div>
+            <div className="mt-9 flex gap-3">
+              <div className="skeleton h-11 w-36 rounded-full bg-white/[0.09]" />
+              <div className="skeleton h-11 w-28 rounded-full bg-white/[0.07]" />
+            </div>
+          </div>
         )}
       </div>
     </section>
@@ -434,7 +482,7 @@ function ContinueRow() {
   return (
     <RowShell title="继续观看" en="RESUME" sub="从上次停下的地方接着看">
       {items.map((h) => (
-        <div key={h.id} className="w-[136px] shrink-0 snap-start sm:w-[152px]">
+        <div key={h.id} className="w-[124px] shrink-0 snap-start sm:w-[152px] lg:w-[160px]">
           <PosterCard
             title={h.title}
             pic={h.pic}
@@ -457,7 +505,7 @@ function FavRow({ fav, onPick }: { fav: ReturnType<typeof useFavorites>; onPick:
   return (
     <RowShell title="我的追剧" en="WATCHLIST" sub={`${fav.items.length} 部`}>
       {fav.items.slice(0, 20).map((f) => (
-        <div key={f.title} className="w-[136px] shrink-0 snap-start sm:w-[152px]">
+        <div key={f.title} className="w-[124px] shrink-0 snap-start sm:w-[152px] lg:w-[160px]">
           <PosterCard
             title={f.title}
             pic={f.pic}
@@ -507,11 +555,11 @@ function CategoryRow({
   return (
     <RowShell id={row.id} title={row.title} en={row.en} sub={row.sub} index={index} shellRef={nearRef} busy={query.isFetching}>
       {query.isError && items.length === 0 ? (
-        <div className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-6 text-sm text-white/55">
+        <div className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-5 text-sm text-white/55">
           <span>「{row.title}」加载失败</span>
           <button
             onClick={() => void query.refetch()}
-            className="rounded-full border border-white/15 px-3 py-1 text-xs text-white/80 transition hover:border-white/40 hover:text-white"
+            className="inline-flex min-h-10 items-center rounded-full border border-white/15 px-4 text-xs text-white/85 transition-[border-color,color,transform] duration-200 hover:border-violet-400/50 hover:text-white active:scale-95"
           >
             重试
           </button>
@@ -519,17 +567,17 @@ function CategoryRow({
       ) : items.length === 0
         ? Array.from({ length: 9 }).map((_, i) => (
             // 骨架与真实海报卡同尺寸（aspect-[2/3] + 底部标题区），数据到达不跳动
-            <div key={i} aria-hidden className="w-[136px] shrink-0 sm:w-[152px]">
-              <div className="relative aspect-[2/3] animate-pulse overflow-hidden rounded-2xl bg-white/5 ring-1 ring-white/10">
-                <div className="absolute inset-x-0 bottom-0 space-y-1.5 p-2.5">
-                  <div className="h-3 w-2/3 rounded bg-white/10" />
-                  <div className="h-3 w-1/3 rounded bg-white/10" />
+            <div key={i} aria-hidden className="w-[124px] shrink-0 sm:w-[152px] lg:w-[160px]">
+              <div className="skeleton relative aspect-[2/3] overflow-hidden rounded-[18px] bg-white/[0.05] ring-1 ring-inset ring-white/10 sm:rounded-2xl">
+                <div className="absolute inset-x-0 bottom-0 space-y-1.5 p-3">
+                  <div className="h-3 w-2/3 rounded-full bg-white/10" />
+                  <div className="h-3 w-1/3 rounded-full bg-white/[0.07]" />
                 </div>
               </div>
             </div>
           ))
         : items.map((item: DoubanItem) => (
-            <div key={item.id} className="w-[136px] shrink-0 snap-start sm:w-[152px]">
+            <div key={item.id} className="w-[124px] shrink-0 snap-start sm:w-[152px] lg:w-[160px]">
               <PosterCard
                 title={item.title}
                 pic={item.cover}
@@ -638,34 +686,36 @@ function RowShell({
       aria-busy={busy || undefined}
       className={cn('scroll-mt-28 reveal home-row-cv', shown && 'is-in')}
     >
-      <header className="mb-4 flex items-end justify-between">
-        <div>
+      <header className="mb-4 flex items-center justify-between gap-4 sm:mb-5">
+        <div className="min-w-0">
           <div className="mb-2 flex items-center gap-3">
             {index !== undefined && <span className="section-index">{String(index).padStart(2, '0')}</span>}
-            <span className="section-index !text-white/25">{en}</span>
-            <span className="hairline w-8" />
+            <span className="section-index !text-white/30">{en}</span>
+            <span className="hairline w-8 shrink-0" />
           </div>
-          <div className="flex items-baseline gap-3">
-            <h2 className="font-display text-[23px] leading-none text-white">{title}</h2>
-            {sub && <span className="text-[11.5px] tracking-wide text-white/35">{sub}</span>}
+          <div className="flex items-center gap-3">
+            {/* 极光竖线锚点：标题层级一眼可扫 */}
+            <span aria-hidden className="h-6 w-[3px] shrink-0 rounded-full bg-gradient-to-b from-violet-400 to-cyan-300 shadow-[0_0_12px_rgba(124,92,255,0.65)] sm:h-7" />
+            <h2 className="truncate font-display text-[22px] leading-none text-white sm:text-[26px]">{title}</h2>
+            {sub && <span className="hidden truncate text-[11.5px] tracking-wide text-white/40 min-[420px]:block">{sub}</span>}
           </div>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           <button
             onClick={() => scrollTo(-640)}
             disabled={!canLeft}
             aria-label={`${title}向左滚动`}
-            className="rounded-full border border-white/10 p-1.5 text-white/45 transition hover:border-white/30 hover:text-white disabled:pointer-events-none disabled:opacity-25"
+            className="grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-white/55 transition-[border-color,color,opacity,transform] duration-200 hover:border-violet-400/40 hover:text-white active:scale-95 disabled:pointer-events-none disabled:opacity-25"
           >
-            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2}><path d="M15 19l-7-7 7-7" /></svg>
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2}><path d="M15 19l-7-7 7-7" /></svg>
           </button>
           <button
             onClick={() => scrollTo(640)}
             disabled={!canRight}
             aria-label={`${title}向右滚动`}
-            className="rounded-full border border-white/10 p-1.5 text-white/45 transition hover:border-white/30 hover:text-white disabled:pointer-events-none disabled:opacity-25"
+            className="grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-white/55 transition-[border-color,color,opacity,transform] duration-200 hover:border-violet-400/40 hover:text-white active:scale-95 disabled:pointer-events-none disabled:opacity-25"
           >
-            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2}><path d="M9 5l7 7-7 7" /></svg>
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2}><path d="M9 5l7 7-7 7" /></svg>
           </button>
         </div>
       </header>
@@ -675,7 +725,12 @@ function RowShell({
         role="region"
         aria-label={`${title}列表`}
         tabIndex={0}
-        className="row-scroller scrollbar-none flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-2 outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60"
+        /* pt/pb/px 给 hover 上浮与阴影留呼吸空间，避免被 overflow 裁掉；
+           边缘 mask 按可滑方向渐隐（到头自动取消对应侧）；snap 改 proximity 不抢滚动 */
+        className={cn(
+          'row-scroller scrollbar-none -mx-1 flex snap-x snap-proximity gap-3 overflow-x-auto px-1 pb-3 pt-2 outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60 sm:gap-4',
+          canLeft && canRight ? 'mask-fade-x' : canRight ? 'mask-fade-r' : canLeft ? 'mask-fade-l' : undefined
+        )}
       >
         {children}
       </div>

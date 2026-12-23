@@ -249,7 +249,7 @@ function HomeContent() {
       <div className="aurora-noise" aria-hidden />
       <Header showSearch />
 
-      <main className="relative flex-1 max-w-[1400px] w-full mx-auto px-4 py-4">
+      <main className="safe-px relative mx-auto w-full max-w-[1400px] flex-1 pb-8 pt-4">
         {/* 搜索区 */}
         <section className={cn('flex flex-col items-center sm:hidden', urlQuery ? 'mb-6' : 'mb-4')}>
           {urlQuery && <h1 className="sr-only">LibreTV 视频搜索</h1>}
@@ -269,18 +269,19 @@ function HomeContent() {
                   // 12px 圆角矩形（非胶囊）：收起态与展开态共用同一组上圆角，
                   // 展开时输入框这部分形状完全不发生变化，上下圆角也与下拉保持一致；
                   // 右侧与上下不留内边距，由搜索按钮拉伸填满、与搜索框边缘贴合
-                  'flex items-stretch min-h-12 pl-4 border',
-                  'transition-[background-color,border-color,border-radius] duration-200',
+                  'flex items-stretch min-h-[52px] pl-4 border',
+                  'transition-[background-color,border-color,border-radius,box-shadow] duration-200',
                   searchHistory.visible
                     ? // 展开时：外框（含上圆角）沿用输入框的聚焦样式不变，只把底边改为内部分隔线，
                       // 使输入区在展开状态下仍是边界清晰的独立输入框，而非与列表糊成一片
-                      'rounded-t-xl rounded-b-none border-accent border-b-line bg-surface-raised'
-                    : 'rounded-xl glass !border-white/20 focus-within:ring-1 focus-within:ring-accent/40'
+                      'rounded-t-2xl rounded-b-none border-accent border-b-line bg-surface-raised'
+                    : 'rounded-2xl glass !border-white/20 shadow-[0_18px_44px_-20px_rgba(124,92,255,0.55)] focus-within:!border-cyan-300/45 focus-within:ring-2 focus-within:ring-violet-400/30'
                 )}
               >
                 <input
                   ref={inputRef}
-                  className="flex-1 min-w-0 pr-2 bg-transparent text-sm text-content placeholder:text-faint focus:outline-none"
+                  /* text-base（16px）避免 iOS 聚焦时自动放大页面 */
+                  className="min-w-0 flex-1 bg-transparent pr-2 text-base text-content placeholder:text-faint focus:outline-none"
                   placeholder="输入影片名称..."
                   value={input}
                   maxLength={100}
@@ -304,7 +305,7 @@ function HomeContent() {
                 {input && (
                   <button
                     type="button"
-                    className="shrink-0 self-center mr-1 p-1.5 rounded-full text-faint hover:text-content hover:bg-hover transition-colors"
+                    className="mr-1 grid h-10 w-10 shrink-0 place-items-center self-center rounded-full text-faint transition-[background-color,color,transform] duration-200 hover:bg-hover hover:text-content active:scale-95"
                     onClick={() => {
                       setInput('');
                       searchHistory.resetActive();
@@ -320,9 +321,10 @@ function HomeContent() {
                 <button
                   type="submit"
                   className={cn(
-                    'btn-primary shrink-0 px-4 font-medium transition-[background-color,filter] active:brightness-90',
+                    /* 极光渐变主按钮，与 Hero CTA 同一视觉语言 */
+                    'aurora-cta btn-primary min-h-[52px] shrink-0 px-5 font-semibold text-white',
                     '!rounded-l-none',
-                    searchHistory.visible ? '!rounded-tr-xl !rounded-br-none' : '!rounded-r-xl'
+                    searchHistory.visible ? '!rounded-tr-2xl !rounded-br-none' : '!rounded-r-2xl'
                   )}
                 >
                   <Icon name="search" className="w-4 h-4" />
@@ -348,9 +350,9 @@ function HomeContent() {
         {/* 搜索结果 */}
         {urlQuery && (
           <section aria-label="搜索结果" className="mb-10">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm text-muted">
-                “<span className="text-content">{urlQuery}</span>” 的搜索结果
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-[15px] text-muted">
+                “<span className="font-semibold text-content">{urlQuery}</span>” 的搜索结果
                 {isSearching ? (
                   <span className="text-faint">
                     （已就绪 {streamedOutcomes.length}/{selectedSources.length} 个源…）
@@ -366,7 +368,7 @@ function HomeContent() {
             </div>
 
             {list.length > 0 && (
-              <div className="mb-3 flex flex-wrap items-center gap-1.5">
+              <div className="mb-4 flex flex-wrap items-center gap-2">
                 {([
                   ['all', '全部'],
                   ['movie', '电影'],
@@ -379,17 +381,17 @@ function HomeContent() {
                     onClick={() => setTypeFilter(k)}
                     data-active={typeFilter === k}
                     aria-pressed={typeFilter === k}
-                    className="pill-tab rounded-full border border-white/10 px-3 py-1 text-[12px] text-white/55 hover:text-white"
+                    className="pill-tab inline-flex min-h-10 items-center rounded-full border border-white/10 bg-white/[0.03] px-3.5 text-[12.5px] text-white/60 hover:border-white/25 hover:text-white"
                   >
                     {label}
-                    <span className="ml-1 text-[10px] text-white/30">{typeCounts[k] ?? 0}</span>
+                    <span className="ml-1.5 text-[10.5px] tabular-nums text-white/35">{typeCounts[k] ?? 0}</span>
                   </button>
                 ))}
               </div>
             )}
 
             {failures.length > 0 && (
-              <div className="mb-3 text-xs bg-chip rounded-lg px-3 py-2 flex flex-wrap gap-x-3 gap-y-1">
+              <div className="mb-3 flex flex-wrap gap-x-3 gap-y-1.5 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-xs leading-relaxed">
                 <span className="text-faint">{isSearching ? '以下源暂时无响应：' : '部分点播源请求失败：'}</span>
                 {failures.map((f) => (
                   <span key={f.sourceKey} className={f.timedOut ? 'text-warning' : 'text-faint'}>
@@ -401,14 +403,14 @@ function HomeContent() {
             )}
 
             {disabledSources.length > 0 && (
-              <div className="mb-3 text-xs text-faint bg-chip rounded-lg px-3 py-2">
+              <div className="mb-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-xs leading-relaxed text-faint">
                 {disabledSources.length} 个源因连续超时/失败已暂停参与搜索（临时停用的到期自动恢复，
                 长期停用的需在设置中手动恢复）：{disabledSources.map((key) => sourceName(key)).join('、')}
               </div>
             )}
 
             {offSubscriptionSources.length > 0 && (
-              <div className="mb-3 text-xs text-faint bg-chip rounded-lg px-3 py-2">
+              <div className="mb-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-xs leading-relaxed text-faint">
                 {offSubscriptionSources.length} 个源所属的订阅已停用，未参与本次搜索（在设置 → 数据源订阅中可重新启用）：
                 {offSubscriptionSources.map((key) => sourceName(key)).join('、')}
               </div>
@@ -418,7 +420,7 @@ function HomeContent() {
               <NoSourceGuide hasSources={customAPIs.length > 0 || envSources.length > 0} />
             ) : list.length > 0 ? (
               <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-start">
+                <div className="grid grid-cols-1 items-start gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
                   {visibleGroups.map((group) => (
                     <AggregatedCard
                       key={group.key}
@@ -429,8 +431,8 @@ function HomeContent() {
                   ))}
                 </div>
                 {hasMore && (
-                  <div ref={sentinelRef} className="flex justify-center mt-4">
-                    <button className="btn-ghost btn-sm" onClick={loadMore}>
+                  <div ref={sentinelRef} className="mt-6 flex justify-center">
+                    <button className="btn-ghost min-h-11 rounded-full px-6 text-[13px]" onClick={loadMore}>
                       加载更多（还有 {filteredGroups.length - visibleCount} 部）
                     </button>
                   </div>
@@ -479,15 +481,15 @@ function HomeContent() {
 
 function ResultsSkeleton() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3" aria-hidden>
       {Array.from({ length: 6 }).map((_, i) => (
-        // 结构对齐真实结果卡（左侧缩略图 + 右侧文字块），避免占位与真实卡片形状不符
-        <div key={i} className="card flex h-28 overflow-hidden">
-          <div className="w-[105px] sm:w-[120px] shrink-0 bg-chip animate-pulse" />
-          <div className="flex-1 p-2.5 space-y-2">
-            <div className="h-4 w-3/4 rounded bg-chip animate-pulse" />
-            <div className="h-3 w-1/2 rounded bg-chip animate-pulse" />
-            <div className="h-3 w-full rounded bg-chip animate-pulse" />
+        // 结构对齐真实结果卡（左侧缩略图 + 右侧文字块），微光扫过代替整块脉冲
+        <div key={i} className="card flex h-28 overflow-hidden !rounded-2xl">
+          <div className="skeleton w-[105px] shrink-0 bg-chip sm:w-[120px]" />
+          <div className="flex-1 space-y-2.5 p-3">
+            <div className="skeleton h-4 w-3/4 rounded-full bg-chip" />
+            <div className="skeleton h-3 w-1/2 rounded-full bg-chip" />
+            <div className="skeleton h-3 w-full rounded-full bg-chip" />
           </div>
         </div>
       ))}
@@ -498,9 +500,9 @@ function ResultsSkeleton() {
 /** 无点播源 / 未勾选点播源时的引导（替代旧版首屏静默空白） */
 function NoSourceGuide({ hasSources = false }: { hasSources?: boolean }) {
   return (
-    <div className="border border-dashed border-line rounded-xl p-10 text-center max-w-lg mx-auto">
-      <h3 className="text-content font-medium mb-2">{hasSources ? '尚未勾选点播源' : '先添加一个点播源'}</h3>
-      <p className="text-sm text-muted leading-relaxed">
+    <div className="mx-auto max-w-lg rounded-3xl border border-dashed border-white/15 bg-white/[0.02] p-8 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] sm:p-12">
+      <h3 className="mb-2.5 font-display text-lg text-content">{hasSources ? '尚未勾选点播源' : '先添加一个点播源'}</h3>
+      <p className="text-sm leading-relaxed text-muted">
         {hasSources ? (
           <>点击右上角「设置」，勾选要参与搜索的点播源后重新搜索。</>
         ) : (
@@ -571,7 +573,7 @@ function BackToTop() {
         window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
       }}
       className={
-        'fixed bottom-6 right-6 z-[70] rounded-full border border-white/15 bg-[#0b0d18]/85 p-3 text-white/75 shadow-[0_16px_40px_-12px_rgba(124,92,255,.7)] backdrop-blur transition-[opacity,transform] duration-300 hover:text-white ' +
+        'fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-5 z-[70] grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-[#0b0d18]/92 text-white/75 shadow-[0_16px_40px_-12px_rgba(124,92,255,.7)] transition-[opacity,transform,color] duration-300 hover:text-white active:scale-95 sm:right-6 ' +
         (visible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0')
       }
     >
@@ -606,7 +608,7 @@ function CommandPalette({
 
   return (
     <div
-      className="cmd-backdrop fixed inset-0 z-[120] flex items-start justify-center pt-[18vh] animate-fade-in"
+      className="cmd-backdrop fixed inset-0 z-[120] flex animate-fade-in items-start justify-center pt-[12svh] sm:pt-[18vh]"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -618,9 +620,9 @@ function CommandPalette({
             const v = q.trim();
             if (v) onSubmit(v);
           }}
-          className="overflow-hidden rounded-2xl border border-white/12 bg-[#0b0d18]/95 shadow-[0_30px_80px_-20px_rgba(124,92,255,.6)]"
+          className="overflow-hidden rounded-3xl border border-white/12 bg-[#0b0d18]/95 shadow-[0_30px_80px_-20px_rgba(124,92,255,.6),inset_0_1px_0_rgba(255,255,255,0.1)]"
         >
-          <div className="flex items-center gap-3 border-b border-white/8 px-5 py-4">
+          <div className="flex min-h-[60px] items-center gap-3 border-b border-white/8 px-5">
             <svg viewBox="0 0 24 24" className="h-4 w-4 text-white/40" fill="none" stroke="currentColor" strokeWidth={2}>
               <circle cx="11" cy="11" r="7" />
               <path d="M20 20l-3.5-3.5" />
@@ -631,13 +633,13 @@ function CommandPalette({
               onChange={(e) => setQ(e.target.value)}
               placeholder="搜索影片、剧集、动漫…"
               aria-label="搜索影片、剧集、动漫"
-              className="flex-1 bg-transparent text-[15px] text-white placeholder:text-white/30 focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent text-base text-white placeholder:text-white/30 focus:outline-none sm:text-[15px]"
               maxLength={100}
             />
             <kbd className="rounded border border-white/15 px-1.5 py-0.5 text-[10px] text-white/40">ESC</kbd>
           </div>
           <div className="flex items-center justify-between px-5 py-2.5 text-[11px] text-white/30">
-            <span>回车搜索 · 在 100 个点播源里同时查找</span>
+            <span>回车搜索 · 在 200 个点播源里同时查找</span>
             <span className="hidden sm:inline">/ 或 Ctrl+K 随时唤起</span>
           </div>
         </form>

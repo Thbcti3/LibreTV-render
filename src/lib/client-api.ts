@@ -145,7 +145,7 @@ export const api = {
 
     // 分片：Cloudflare Workers 免费版单请求有子请求数/并发限制，源多时拆成多批
     const CHUNK = 18;
-    const PARALLEL = 3;
+    const PARALLEL = 4; // 200 源时 12 批分 3 轮跑完，流式结果先到先显
     if (sources.length <= CHUNK) return runOne(sources);
 
     const groups: SourceConfig[][] = [];

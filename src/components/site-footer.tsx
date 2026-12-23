@@ -79,7 +79,7 @@ function UpdateTip({ update }: { update: UpstreamUpdate | null }) {
           : '正在检测更新…';
   if (!tip) return null;
   return (
-    <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-line bg-chip px-2 py-1 text-faint shadow-sm group-hover:block">
+    <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg border border-line bg-surface-raised px-2.5 py-1.5 text-[11px] text-muted shadow-[0_16px_40px_-16px_rgba(0,0,0,0.8)] group-hover:block">
       {tip}
     </span>
   );
@@ -90,20 +90,37 @@ export function SiteFooter() {
   const { version } = useAuth();
   const upstreamUpdate = useUpstreamUpdate(version);
   return (
-    <footer className="border-t border-line py-4">
-      <p className="text-center text-xs text-faint">
-        <a
-          href="https://github.com/LibreSpark/LibreTV"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group relative inline-block cursor-help hover:text-accent"
-        >
-          LibreTV{version ? ` v${version}` : ''}
-          {version && <UpdateTip update={upstreamUpdate} />}
-        </a>
-        {' · '}
-        AGPL-3.0 License
-      </p>
+    <footer className="safe-px relative mt-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-10">
+      {/* 顶部极光发丝线：两端淡出，替代生硬的整条边框 */}
+      <div
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/35 to-transparent"
+      />
+      <div className="flex flex-col items-center gap-2 text-center">
+        <p className="font-display text-[15px] tracking-wide text-muted">
+          Libre
+          <span className="bg-gradient-to-r from-violet-400 to-cyan-300 bg-clip-text text-transparent">TV</span>
+          <span className="ml-2.5 text-[11px] font-normal tracking-[0.22em] text-faint">极光影院 · 发现下一部好片</span>
+        </p>
+        <p className="flex flex-wrap items-center justify-center gap-x-2 text-xs text-faint">
+          <a
+            href="https://github.com/LibreSpark/LibreTV"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group relative inline-flex min-h-10 cursor-help items-center gap-1.5 rounded-full px-2 transition-colors duration-200 hover:text-accent"
+          >
+            GitHub
+            {version && (
+              <span className="rounded-full border border-line bg-chip px-2 py-0.5 text-[11px] tabular-nums">
+                v{version}
+              </span>
+            )}
+            {version && <UpdateTip update={upstreamUpdate} />}
+          </a>
+          <span aria-hidden className="h-1 w-1 rounded-full bg-faint/50" />
+          <span>AGPL-3.0 License</span>
+        </p>
+      </div>
     </footer>
   );
 }

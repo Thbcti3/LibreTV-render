@@ -39,9 +39,14 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
   return (
     <>
       <header className="glass-bar sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-4 h-14 flex items-center gap-3">
-          <Link href="/" aria-label="LibreTV 首页" className="flex items-center shrink-0">
+        {/* 与首页 main 同宽（1400px），左右边缘对齐 */}
+        <div className="safe-px mx-auto flex h-14 max-w-[1400px] items-center gap-2 sm:gap-3">
+          <Link href="/" aria-label="LibreTV 首页" className="flex shrink-0 items-center gap-2 rounded-full">
             <Logo className="h-8 w-8" />
+            <span className="hidden text-[17px] font-semibold tracking-tight text-content md:block">
+              Libre
+              <span className="bg-gradient-to-r from-violet-400 to-cyan-300 bg-clip-text text-transparent">TV</span>
+            </span>
           </Link>
           {/* SVIP 标识（仅展示） */}
           <span className="svip-badge shrink-0 select-none" title="SVIP 会员">
@@ -60,12 +65,23 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
               }}
             >
               <div ref={searchHistory.containerRef} className="relative">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  aria-hidden
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" />
+                </svg>
                 <input
                   className={cn(
-                    'input glass !border-white/20 w-full h-9',
+                    'input glass h-10 w-full !rounded-full !border-white/20 pl-10 pr-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-[border-color,box-shadow] duration-200 focus-visible:!border-cyan-300/50 focus-visible:ring-cyan-300/30',
                     // 展开时：上圆角与外框沿用聚焦样式，底边改为内部分隔线，与下拉拼成同一面板
                     searchHistory.visible &&
-                      'rounded-b-none border-accent border-b-line bg-surface-raised focus-visible:ring-0'
+                      '!rounded-b-none border-accent border-b-line bg-surface-raised focus-visible:ring-0'
                   )}
                   aria-label="搜索影片"
                   placeholder="搜索影片..."
@@ -103,7 +119,7 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
 
           <div className="flex-1 sm:hidden" />
 
-          <nav className="flex items-center gap-1 ml-auto">
+          <nav className="ml-auto flex items-center gap-0.5 sm:gap-1">
             <HeaderLink href="/live" active={pathname === '/live'}>
               直播
             </HeaderLink>
@@ -135,8 +151,10 @@ function HeaderLink({ href, active, children }: { href: string; active: boolean;
     <Link
       href={href}
       className={cn(
-        'px-2.5 py-1.5 rounded-md text-sm transition-colors',
-        active ? 'text-content bg-hover' : 'text-muted hover:text-content'
+        'inline-flex min-h-10 items-center rounded-full px-3 text-sm transition-[background-color,color,transform] duration-200 active:scale-95',
+        active
+          ? 'bg-hover font-medium text-content shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] ring-1 ring-inset ring-line'
+          : 'text-muted hover:bg-hover/60 hover:text-content'
       )}
     >
       {children}
@@ -147,7 +165,7 @@ function HeaderLink({ href, active, children }: { href: string; active: boolean;
 function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
-      className="p-2 rounded-md text-muted hover:text-content hover:bg-hover transition-colors"
+      className="grid h-10 w-10 place-items-center rounded-full text-muted transition-[background-color,color,transform] duration-200 hover:bg-hover hover:text-content active:scale-95"
       title={label}
       aria-label={label}
       onClick={onClick}

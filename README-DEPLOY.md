@@ -1,6 +1,6 @@
 # 部署到 Render（免费，不依赖你的电脑）
 
-这个文件夹已经是「可以直接上 Render」的完整项目：100 个点播源、看片密码见 Render 环境变量 PASSWORD。
+这个文件夹已经是「可以直接上 Render」的完整项目：200 个点播源、看片密码见 Render 环境变量 PASSWORD。
 
 - 看片密码见 Render 环境变量 PASSWORD`13622`
 - 管理后台：`/admin`，账号 `见 Render 环境变量 ADMIN_USER`，密码 `见 Render 环境变量 ADMIN_PASSWORD`

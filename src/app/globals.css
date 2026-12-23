@@ -79,11 +79,22 @@ body {
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC',
     'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 刘海屏横向安全区（与 Tailwind px-* 同用时本类优先） */
+.safe-px {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
 }
 
 @layer components {
   .card {
-    @apply bg-card border border-line rounded-lg overflow-hidden transition-all duration-200;
+    @apply bg-card border border-line rounded-lg overflow-hidden;
+    /* 只过渡合成/绘制友好的属性，避免 transition-all 牵连布局属性 */
+    transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.25s ease,
+      border-color 0.2s ease, background-color 0.2s ease;
   }
   .btn {
     @apply inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors disabled:opacity-40 disabled:cursor-not-allowed;
@@ -148,11 +159,13 @@ body {
   height: 8px;
   border-radius: 9999px;
   background: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+  /* 只动 opacity，不再逐帧重绘 box-shadow */
   animation: live-breathe 2s ease-in-out infinite;
 }
 @keyframes live-breathe {
-  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
-  50% { opacity: 0.55; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0); }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
 }
 
 /*
@@ -194,15 +207,35 @@ body {
   .glass {
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.045) 100%);
     border: 1px solid rgba(255, 255, 255, 0.14);
-    backdrop-filter: blur(10px) saturate(140%);
-    -webkit-backdrop-filter: blur(10px) saturate(140%);
+    /* 小面积控件：8px 足够出质感，比 10px+ 更省合成开销 */
+    backdrop-filter: blur(8px) saturate(140%);
+    -webkit-backdrop-filter: blur(8px) saturate(140%);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 12px 34px rgba(0, 0, 0, 0.34);
   }
   .glass-bar {
-    background: linear-gradient(180deg, rgba(11, 16, 26, 0.78) 0%, rgba(11, 16, 26, 0.52) 100%);
-    backdrop-filter: blur(18px) saturate(150%);
-    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    /* 底色更实，blur 从 18px 降到 12px：sticky 顶栏滚动时逐帧模糊是移动端主要掉帧源 */
+    background: linear-gradient(180deg, rgba(8, 10, 20, 0.88) 0%, rgba(8, 10, 20, 0.78) 100%);
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.85);
+  }
+  /* 首页分类条（sticky）：与顶栏同理，实底 + 轻模糊，底部极光发丝线收边 */
+  .cat-bar {
+    background: rgba(6, 7, 15, 0.92);
+    backdrop-filter: blur(10px) saturate(140%);
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 18px 36px -24px rgba(0, 0, 0, 0.9);
+  }
+  /* 数据条等悬浮面板：深色实底渐变 + 内高光，不依赖大面积模糊 */
+  .aurora-panel {
+    background: linear-gradient(180deg, rgba(20, 22, 40, 0.78) 0%, rgba(10, 12, 24, 0.82) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    backdrop-filter: blur(10px) saturate(140%);
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 24px 48px -28px rgba(0, 0, 0, 0.9);
   }
 }
 
@@ -276,11 +309,12 @@ html:not(.dark) .card {
   height: 82vh;
   z-index: -1;
   pointer-events: none;
+  /* 径向渐变本身已足够柔和，不再叠 filter: blur(60px)——
+     那是全屏离屏渲染，移动端滚动/动画时开销极大；靠多层半透明渐变出同样的氛围 */
   background:
-    radial-gradient(48% 46% at 16% 14%, rgba(124, 92, 255, 0.42), transparent 68%),
-    radial-gradient(42% 42% at 82% 8%, rgba(34, 211, 238, 0.30), transparent 66%),
-    radial-gradient(40% 34% at 52% 34%, rgba(244, 114, 182, 0.16), transparent 70%);
-  filter: blur(60px) saturate(125%);
+    radial-gradient(48% 46% at 16% 14%, rgba(124, 92, 255, 0.34), rgba(124, 92, 255, 0.12) 45%, transparent 72%),
+    radial-gradient(42% 42% at 82% 8%, rgba(34, 211, 238, 0.24), rgba(34, 211, 238, 0.08) 45%, transparent 70%),
+    radial-gradient(40% 34% at 52% 34%, rgba(244, 114, 182, 0.13), transparent 72%);
   animation: auroraDrift 26s ease-in-out infinite alternate;
 }
 @keyframes auroraDrift {
@@ -305,44 +339,73 @@ html:not(.dark) .card {
   text-wrap: balance;
 }
 
-.kenburns { animation: kenburns 22s ease-out infinite alternate; }
+.kenburns { animation: kenburns 24s ease-out infinite alternate; }
 @keyframes kenburns {
-  from { transform: scale(1.04); }
-  to { transform: scale(1.16); }
+  from { transform: scale(1.03); }
+  to { transform: scale(1.12); }
+}
+
+/* Hero 切片时文案/海报入场（只动 opacity/transform） */
+.hero-enter { animation: hero-enter 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes hero-enter {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
 }
 
 .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
 .reveal.is-in { opacity: 1; transform: none; }
 
 .poster-tile {
-  transition: transform .38s cubic-bezier(.2,.7,.2,1), box-shadow .38s ease, filter .38s ease;
-  will-change: transform;
+  /* 不常驻 will-change：一行 18 张 × 15 行会白占大量合成层内存；
+     transform 过渡本身会临时提升合成层。hover 只动 transform/box-shadow，不引起重排 */
+  box-shadow: 0 10px 28px -16px rgba(0, 0, 0, 0.75);
+  transition: transform .38s cubic-bezier(.2,.7,.2,1), box-shadow .38s ease;
 }
-.poster-tile:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 26px 60px -18px rgba(124, 92, 255, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.10);
+.poster-tile:active { transform: scale(0.98); }
+.poster-overlay {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .25s ease, transform .25s ease, background-color .2s ease, color .2s ease;
 }
-.poster-tile:hover .poster-overlay { opacity: 1; transform: translateY(0); }
-.poster-overlay { opacity: 0; transform: translateY(6px); transition: all .3s ease; }
+/* 键盘聚焦卡片时收藏按钮也要可见，不能只靠 hover */
+.poster-tile:focus-within .poster-overlay { opacity: 1; transform: none; }
 
 .pill-tab {
   position: relative;
-  transition: color .25s ease, background .25s ease, box-shadow .25s ease;
+  transition: color .25s ease, background-color .25s ease, box-shadow .25s ease, transform .15s ease;
 }
+.pill-tab:active { transform: scale(0.96); }
 .pill-tab[data-active='true'] {
   background: linear-gradient(135deg, rgba(124, 92, 255, 0.95), rgba(34, 211, 238, 0.85));
   color: #fff;
-  box-shadow: 0 10px 30px -12px rgba(124, 92, 255, 0.9);
+  box-shadow: 0 10px 26px -12px rgba(124, 92, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .aurora-cta {
-  background: linear-gradient(135deg, #7c5cff 0%, #22d3ee 100%);
+  background: linear-gradient(120deg, #7c5cff 0%, #5b8cff 48%, #22d3ee 100%);
+  background-size: 160% 100%;
+  background-position: 0% 50%;
   box-shadow: 0 14px 40px -14px rgba(124, 92, 255, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  transition: transform .25s ease, box-shadow .25s ease, filter .25s ease;
+  /* hover 用 background-position 平移代替 filter: brightness，少一次滤镜重绘 */
+  transition: transform .25s ease, box-shadow .25s ease, background-position .45s ease;
 }
-.aurora-cta:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.aurora-cta:hover {
+  transform: translateY(-1px);
+  background-position: 90% 50%;
+  box-shadow: 0 18px 44px -14px rgba(34, 211, 238, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.aurora-cta:active { transform: translateY(0) scale(0.98); }
 
-.cmd-backdrop { backdrop-filter: blur(18px) saturate(140%); background: rgba(6, 8, 18, 0.72); }
+.cmd-backdrop { backdrop-filter: blur(10px) saturate(140%); -webkit-backdrop-filter: blur(10px) saturate(140%); background: rgba(6, 8, 18, 0.78); }
+
+/* 只有真 hover 设备才做上浮/聚光：触屏点按不残留 hover 态，也不白算 */
+@media (hover: hover) and (pointer: fine) {
+  .poster-tile:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 24px 52px -18px rgba(124, 92, 255, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+  .poster-tile:hover .poster-overlay { opacity: 1; transform: none; }
+}
 .aurora-shell::before {
   content: '';
   position: fixed;
@@ -390,7 +453,9 @@ html:not(.dark) .card {
   pointer-events: none;
   background: radial-gradient(200px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.16), transparent 62%);
 }
-.spotlight:hover::after { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .spotlight:hover::after { opacity: 1; }
+}
 
 /* 顶部阅读进度 */
 .scroll-progress {
@@ -404,7 +469,6 @@ html:not(.dark) .card {
   box-shadow: 0 0 12px rgba(124, 92, 255, 0.8);
   transform: scaleX(0);
   transform-origin: 0 50%;
-  will-change: transform;
 }
 
 /* 细滚动条 */
@@ -428,9 +492,41 @@ html:not(.dark) .card {
   to { opacity: 1; transform: none; }
 }
 /* ===== 流畅度 / 无障碍增强 ===== */
-/* 图片淡入（只动 opacity）；首屏关键图不加此类，避免延迟 LCP */
-.smart-img { opacity: 0; transition: opacity .45s ease; }
+/* 图片淡入（opacity）+ 海报 hover 放大（transform）共用一条过渡：
+   本类未分层，优先级高于 Tailwind 的 transition 工具类，必须把 transform 一并声明，
+   否则 group-hover:scale 会直接跳变 */
+.smart-img { opacity: 0; transition: opacity .45s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
 .smart-img[data-loaded='true'] { opacity: 1; }
+
+/* 骨架屏微光：一条高光带用 transform 横扫，不动 background-position */
+.skeleton { position: relative; overflow: hidden; }
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 25%, rgba(148, 163, 196, 0.16) 50%, transparent 75%);
+  transform: translateX(-100%);
+  animation: skeleton-shimmer 1.7s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer {
+  to { transform: translateX(100%); }
+}
+
+/* 横滑边缘渐隐：提示「还能滑」。用 mask 淡出内容本身，与页面极光底无缝衔接；
+   右侧常驻渐隐用于分类条/热门搜索，行内则按 canLeft/canRight 切换三档 */
+.mask-fade-r {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+}
+.mask-fade-x {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 44px), transparent);
+}
+.mask-fade-l {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px);
+  mask-image: linear-gradient(90deg, transparent, #000 36px);
+}
 
 /* 横向行：惯性滚动 + 吸附 + 不把滚动链传给页面 */
 .row-scroller {
@@ -450,6 +546,26 @@ html:not(.dark) .card {
   outline-offset: 2px;
 }
 
+/* 移动端降载：sticky 条的 backdrop-blur 改为更实底色（滚动逐帧模糊最吃性能），
+   噪点层整屏固定绘制直接关掉，极光范围收小 */
+@media (max-width: 640px) {
+  .glass-bar { backdrop-filter: blur(8px) saturate(130%); -webkit-backdrop-filter: blur(8px) saturate(130%); }
+  .cat-bar {
+    background: rgba(6, 7, 15, 0.97);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .aurora-panel { backdrop-filter: blur(6px) saturate(130%); -webkit-backdrop-filter: blur(6px) saturate(130%); }
+  .aurora-noise { display: none; }
+  .aurora-glow { inset: -8% -45% auto -45%; height: 62vh; }
+}
+
+/* 不支持 backdrop-filter 时退回实底，保证可读性 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-bar, .cat-bar { background: rgba(8, 10, 20, 0.97); }
+  .aurora-panel { background: rgba(12, 14, 26, 0.96); }
+}
+
 /* 减少动态偏好：关掉装饰动画与过渡，内容直接呈现 */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -458,8 +574,8 @@ html:not(.dark) .card {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .kenburns, .aurora-glow { animation: none !important; }
+  .kenburns, .aurora-glow, .skeleton::after, .hero-enter { animation: none !important; }
   .reveal { opacity: 1 !important; transform: none !important; }
-  .poster-tile:hover { transform: none; }
+  .poster-tile:hover, .poster-tile:active { transform: none; }
   .smart-img { opacity: 1; }
 }
