@@ -40,10 +40,10 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
     <>
       <header className="glass-bar sticky top-0 z-40">
         {/* 与首页 main 同宽（1400px），左右边缘对齐 */}
-        <div className="safe-px mx-auto flex h-14 max-w-[1400px] items-center gap-2 sm:gap-3">
+        <div className="safe-px mx-auto flex h-14 max-w-[1400px] flex-nowrap items-center gap-2 sm:gap-3">
           <Link href="/" aria-label="LibreTV 首页" className="flex shrink-0 items-center gap-2 rounded-full">
             <Logo className="h-8 w-8" />
-            <span className="hidden text-[18px] font-bold tracking-tight text-content md:block">
+            <span className="hidden whitespace-nowrap text-[18px] font-bold tracking-tight text-content lg:block">
               Libre
               <span className="bg-gradient-to-r from-violet-400 to-cyan-300 bg-clip-text text-transparent">TV</span>
             </span>
@@ -58,7 +58,7 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
 
           {showSearch && (
             <form
-              className="flex-1 max-w-xl hidden sm:block"
+              className="hidden min-w-0 max-w-xl flex-1 sm:block"
               onSubmit={(e) => {
                 e.preventDefault();
                 submitSearch(query);
@@ -119,7 +119,7 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
 
           <div className="flex-1 sm:hidden" />
 
-          <nav className="ml-auto flex items-center gap-0.5 sm:gap-1">
+          <nav className="header-nav ml-auto gap-0.5 sm:gap-1">
             <HeaderLink href="/live" active={pathname === '/live'}>
               直播
             </HeaderLink>
@@ -151,7 +151,7 @@ function HeaderLink({ href, active, children }: { href: string; active: boolean;
     <Link
       href={href}
       className={cn(
-        'inline-flex min-h-10 items-center rounded-full px-3.5 text-sm transition-[background-color,color,transform] duration-200 hover:-translate-y-px active:scale-95',
+        'header-link inline-flex min-h-10 items-center rounded-full px-2.5 text-sm sm:px-3.5 transition-[background-color,color,transform] duration-200 hover:-translate-y-px active:scale-95',
         active
           ? 'bg-hover font-medium text-content shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] ring-1 ring-inset ring-line'
           : 'text-muted hover:bg-hover/60 hover:text-content'
@@ -165,7 +165,7 @@ function HeaderLink({ href, active, children }: { href: string; active: boolean;
 function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
-      className="grid h-10 w-10 place-items-center rounded-full text-muted transition-[background-color,color,transform] duration-200 hover:-translate-y-px hover:bg-hover hover:text-content active:scale-95"
+      className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted transition-[background-color,color,transform] duration-200 hover:-translate-y-px hover:bg-hover hover:text-content active:scale-95"
       title={label}
       aria-label={label}
       onClick={onClick}

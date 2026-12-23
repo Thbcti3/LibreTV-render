@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { buildImageCandidates } from '@/lib/utils';
 
 interface SmartImageProps {
@@ -44,11 +44,26 @@ export function SmartImage({
     // 候选数组随 url/mode 变化，length 是充分的稳定信号
   }, [idx, candidates.length, onExhausted]);
 
+  // 兜底：onLoad 因缓存/hydration 时序没触发时，2.8s 后也显示（与 CSS 动画一致）
+  useEffect(() => {
+    if (loaded) return;
+    const t = setTimeout(() => setLoaded(true), 2800);
+    return () => clearTimeout(t);
+  }, [loaded, idx]);
+
+  const imgRef = useCallback((el: HTMLImageElement | null) => {
+    if (el && el.complete) {
+      if (el.naturalWidth > 0) setLoaded(true);
+      else setIdx((i) => i + 1);
+    }
+  }, []);
+
   const src = candidates[idx];
   if (!src) return null;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
+      ref={imgRef}
       src={src}
       alt={alt}
       className={fetchPriority === 'high' ? className : `smart-img ${className ?? ''}`}

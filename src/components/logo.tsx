@@ -5,7 +5,7 @@
 export function Logo({ className = 'h-8 w-8', showWord = false }: { className?: string; showWord?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2">
-      <svg viewBox="0 0 48 48" className={className} role="img" aria-label="LibreTV">
+      <svg viewBox="0 0 48 48" width={32} height={32} className={className} role="img" aria-label="LibreTV">
         <defs>
           <linearGradient id="ltvRing" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#8b5cff" />

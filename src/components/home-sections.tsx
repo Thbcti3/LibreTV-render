@@ -251,6 +251,7 @@ function HeroCarousel({ onPick, fav }: { onPick: (t: string) => void; fav: Retur
   const [hoverPaused, setHoverPaused] = useState(false);
   const [focusPaused, setFocusPaused] = useState(false);
   const [docHidden, setDocHidden] = useState(false);
+  const [coverFailed, setCoverFailed] = useState(false);
   const reducedMotion = usePrefersReducedMotion();
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
@@ -283,11 +284,12 @@ function HeroCarousel({ onPick, fav }: { onPick: (t: string) => void; fav: Retur
   }, [paused, slides.length, index]);
 
   const current = slides[index];
+  useEffect(() => setCoverFailed(false), [current?.id]);
   const isFav = current ? fav.has(current.title) : false;
 
   return (
     <section
-      className="relative -mx-4 overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-300/70"
+      className="hero-shell relative -mx-4 overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-300/70"
       aria-roledescription="轮播"
       aria-label="精选推荐"
       tabIndex={0}
@@ -316,14 +318,14 @@ function HeroCarousel({ onPick, fav }: { onPick: (t: string) => void; fav: Retur
         if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
       }}
     >
-      <div className="absolute inset-0">
-        {current?.cover && (
-          <SmartImage url={current.cover} mode={imageProxyMode} customProxy={customImageProxy} alt="" loading="eager" fetchPriority="high" className="kenburns h-full w-full scale-[1.02] object-cover opacity-80 saturate-[1.08]" />
+      <div className="hero-bg absolute inset-0">
+        {current?.cover && !coverFailed && (
+          <SmartImage url={current.cover} mode={imageProxyMode} customProxy={customImageProxy} alt="" loading="eager" fetchPriority="high" className="kenburns h-full w-full scale-[1.02] object-cover opacity-80 saturate-[1.08]" onExhausted={() => setCoverFailed(true)} />
         )}
         {/* 压暗分层：整体轻压 + 左侧保文字对比 + 顶部收边；不再用 mix-blend-screen（全幅混合合成贵） */}
-        <div className="absolute inset-0 bg-[#05060d]/50" />
+        <div className="absolute inset-0 bg-[#05060d]/35" />
         <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_42%,transparent_52%,rgba(3,4,9,0.55)_100%)]" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#06070f] via-[#06070f]/55 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#06070f]/85 via-[#06070f]/40 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#06070f]/70 via-transparent to-transparent" />
         <div
           className="absolute inset-0"
