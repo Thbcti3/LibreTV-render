@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import type { SearchResultItem, SourceConfig } from '@/lib/types';
 import { useAppStore } from '@/lib/store';
 import { qualityKey } from '@/lib/quality';
@@ -71,7 +71,7 @@ export function aggregateResults(list: SearchResultItem[]): AggregatedGroup[] {
  * - 单源：点击直接打开该源详情（与旧体验一致）；
  * - 多源：显示「N 个来源」徽章，点击展开各源列表，选择具体源后打开详情。
  */
-export function AggregatedCard({
+function AggregatedCardBase({
   group,
   onOpen,
   sources,
@@ -330,6 +330,15 @@ export function AggregatedCard({
     </div>
   );
 }
+
+/**
+ * memo 化搜索结果卡：流式搜索逐源到达时 groups 频繁重建，
+ * 以 group.key（名称+年份+各源 id）判定是否同一组，避免已渲染卡片整批重渲染。
+ */
+export const AggregatedCard = memo(
+  AggregatedCardBase,
+  (a, b) => a.group.key === b.group.key && a.sources === b.sources && a.onOpen === b.onOpen
+);
 
 /** 影片卡片：封面加载失败时逐级降级到占位图（未聚合的单一结果使用） */
 export function VideoCard({ item, onClick }: { item: SearchResultItem; onClick: () => void }) {

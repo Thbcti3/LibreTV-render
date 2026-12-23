@@ -11,6 +11,8 @@ interface SmartImageProps {
   alt: string;
   className?: string;
   loading?: 'lazy' | 'eager';
+  /** 首屏关键图设 'high'，其余默认 'auto'（配合 lazy 不抢首屏带宽） */
+  fetchPriority?: 'high' | 'low' | 'auto';
   /** 候选链耗尽后回调，调用方切换占位图等兜底 UI */
   onExhausted?: () => void;
 }
@@ -28,13 +30,15 @@ export function SmartImage({
   alt,
   className,
   loading = 'lazy',
+  fetchPriority = 'auto',
   onExhausted,
 }: SmartImageProps) {
   const candidates = buildImageCandidates(url, mode, customProxy);
   const [idx, setIdx] = useState(0);
+  const [loaded, setLoaded] = useState(false);
 
   // 地址或加载方式变化时重置降级进度
-  useEffect(() => setIdx(0), [url, mode, customProxy]);
+  useEffect(() => { setIdx(0); setLoaded(false); }, [url, mode, customProxy]);
   useEffect(() => {
     if (idx >= candidates.length) onExhausted?.();
     // 候选数组随 url/mode 变化，length 是充分的稳定信号
@@ -47,8 +51,12 @@ export function SmartImage({
     <img
       src={src}
       alt={alt}
-      className={className}
+      className={fetchPriority === 'high' ? className : `smart-img ${className ?? ''}`}
+      data-loaded={loaded || undefined}
+      onLoad={() => setLoaded(true)}
       loading={loading}
+      decoding="async"
+      fetchPriority={fetchPriority}
       referrerPolicy="no-referrer"
       onError={() => setIdx((i) => i + 1)}
     />

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { useAppStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import { SmartImage } from './smart-image';
@@ -9,7 +9,7 @@ import { SmartImage } from './smart-image';
  * 极光版海报卡：无边框、图片为主、hover 上浮 + 外发光。
  * 支持评分、进度条、收藏红心。
  */
-export function PosterCard({
+function PosterCardBase({
   title,
   pic,
   rating,
@@ -122,3 +122,20 @@ export function PosterCard({
     </div>
   );
 }
+
+/**
+ * memo 化：只比较数据 props。回调由上层保证稳定（pickTitle/useCallback、fav.toggle），
+ * 因此忽略函数引用变化是安全的；一行 18 张卡在收藏状态变化时只重渲染受影响的那张。
+ */
+export const PosterCard = memo(
+  PosterCardBase,
+  (a, b) =>
+    a.title === b.title &&
+    a.pic === b.pic &&
+    a.rating === b.rating &&
+    a.progress === b.progress &&
+    a.badge === b.badge &&
+    a.faved === b.faved &&
+    a.className === b.className &&
+    Boolean(a.onToggleFav) === Boolean(b.onToggleFav)
+);

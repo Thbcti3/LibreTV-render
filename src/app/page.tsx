@@ -1,12 +1,20 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { Header } from '@/components/header';
-import { RecommendSection } from '@/components/douban-section';
 import { HomeSections } from '@/components/home-sections';
-import { DetailModal } from '@/components/detail-modal';
+// 非首屏组件动态导入：详情弹窗（含播放相关逻辑）不进首页首屏包
+const DetailModal = dynamic(
+  () => import('@/components/detail-modal').then((m) => m.DetailModal),
+  { ssr: false }
+);
+const RecommendSectionLazy = dynamic(
+  () => import('@/components/douban-section').then((m) => m.RecommendSection),
+  { ssr: false }
+);
 import { AggregatedCard, aggregateResults } from '@/components/video-card';
 import { useAppStore, resolveSource, isInDisabledSubscription, isSourceDisabled } from '@/lib/store';
 import { api } from '@/lib/client-api';
@@ -136,6 +144,14 @@ function HomeContent() {
     searchHistory.record(query);
   };
 
+  // 稳定引用：供 memo 化的海报卡使用，避免每次渲染都换回调导致整行重渲染
+  const runSearchRef = useRef(runSearch);
+  runSearchRef.current = runSearch;
+  const pickTitle = useCallback((title: string) => {
+    setInput(title);
+    runSearchRef.current(title);
+  }, []);
+
   const pickHistory = (text: string) => {
     setInput(text);
     searchHistory.close();
@@ -187,6 +203,22 @@ function HomeContent() {
   const [visibleCount, setVisibleCount] = useState(RESULT_PAGE_SIZE);
   const visibleGroups = useMemo(() => filteredGroups.slice(0, visibleCount), [filteredGroups, visibleCount]);
   useEffect(() => setVisibleCount(RESULT_PAGE_SIZE), [filteredGroups]);
+  const hasMore = filteredGroups.length > visibleCount;
+  const loadMore = useCallback(() => setVisibleCount((v) => v + RESULT_PAGE_SIZE), []);
+  // 接近底部自动加载下一批（按钮保留作兜底/无障碍入口）
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || !hasMore || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) loadMore();
+      },
+      { rootMargin: '600px 0px' }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasMore, loadMore, visibleCount]);
 
   // 命令面板（Ctrl/Cmd+K 或 / 唤起）
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -346,6 +378,7 @@ function HomeContent() {
                     key={k}
                     onClick={() => setTypeFilter(k)}
                     data-active={typeFilter === k}
+                    aria-pressed={typeFilter === k}
                     className="pill-tab rounded-full border border-white/10 px-3 py-1 text-[12px] text-white/55 hover:text-white"
                   >
                     {label}
@@ -391,16 +424,13 @@ function HomeContent() {
                       key={group.key}
                       group={group}
                       sources={selectedSources}
-                      onOpen={(item) => setDetailItem(item)}
+                      onOpen={setDetailItem}
                     />
                   ))}
                 </div>
-                {filteredGroups.length > visibleCount && (
-                  <div className="flex justify-center mt-4">
-                    <button
-                      className="btn-ghost btn-sm"
-                      onClick={() => setVisibleCount((v) => v + RESULT_PAGE_SIZE)}
-                    >
+                {hasMore && (
+                  <div ref={sentinelRef} className="flex justify-center mt-4">
+                    <button className="btn-ghost btn-sm" onClick={loadMore}>
                       加载更多（还有 {filteredGroups.length - visibleCount} 部）
                     </button>
                   </div>
@@ -422,26 +452,17 @@ function HomeContent() {
         {/* 首页推荐（有搜索时隐藏） */}
         {!urlQuery && (
           recommendSource === 'douban' ? (
-            <HomeSections
-              onPick={(title) => {
-                setInput(title);
-                runSearch(title);
-              }}
-            />
+            <HomeSections onPick={pickTitle} />
           ) : (
-            <RecommendSection
-              onPick={(title) => {
-                setInput(title);
-                runSearch(title);
-              }}
-            />
+            <RecommendSectionLazy onPick={pickTitle} />
           )
         )}
       </main>
 
       <SiteFooter />
 
-      <DetailModal item={detailItem} onClose={() => setDetailItem(null)} />
+      {detailItem && <DetailModal item={detailItem} onClose={() => setDetailItem(null)} />}
+      <BackToTop />
 
       <CommandPalette
         open={paletteOpen}
@@ -497,21 +518,68 @@ function NoSourceGuide({ hasSources = false }: { hasSources?: boolean }) {
 
 /** 顶部阅读进度：极光渐变细线 */
 function ScrollProgress() {
-  const [p, setP] = useState(0);
+  const barRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const onScroll = () => {
-      const h = document.documentElement.scrollHeight - window.innerHeight;
-      setP(h > 0 ? Math.min(1, window.scrollY / h) : 0);
+    let raf = 0;
+    const update = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const el = barRef.current;
+        if (!el) return;
+        const h = document.documentElement.scrollHeight - window.innerHeight;
+        const p = h > 0 ? Math.min(1, Math.max(0, window.scrollY / h)) : 0;
+        // 直接改 transform，不触发 React 重渲染；transform 走合成层不引起重排
+        el.style.transform = `scaleX(${p})`;
+      });
     };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
     };
   }, []);
-  return <div className="scroll-progress" style={{ width: `${p * 100}%` }} aria-hidden />;
+  return <div ref={barRef} className="scroll-progress" aria-hidden />;
+}
+
+/** 回到顶部：滚动超过一屏后出现 */
+function BackToTop() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => setVisible(window.scrollY > window.innerHeight));
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', update);
+    };
+  }, []);
+  return (
+    <button
+      type="button"
+      aria-label="回到顶部"
+      aria-hidden={!visible}
+      tabIndex={visible ? 0 : -1}
+      onClick={() => {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      }}
+      className={
+        'fixed bottom-6 right-6 z-[70] rounded-full border border-white/15 bg-[#0b0d18]/85 p-3 text-white/75 shadow-[0_16px_40px_-12px_rgba(124,92,255,.7)] backdrop-blur transition-[opacity,transform] duration-300 hover:text-white ' +
+        (visible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0')
+      }
+    >
+      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+        <path d="M12 19V5M5 12l7-7 7 7" />
+      </svg>
+    </button>
+  );
 }
 
 /** 全局搜索浮层：Ctrl/Cmd+K 或 / 唤起，回车即搜 */
@@ -543,7 +611,7 @@ function CommandPalette({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-xl px-4">
+      <div className="w-full max-w-xl px-4" role="dialog" aria-modal="true" aria-label="快速搜索">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -562,6 +630,7 @@ function CommandPalette({
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="搜索影片、剧集、动漫…"
+              aria-label="搜索影片、剧集、动漫"
               className="flex-1 bg-transparent text-[15px] text-white placeholder:text-white/30 focus:outline-none"
               maxLength={100}
             />

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { api } from '@/lib/client-api';
 import { useAppStore } from '@/lib/store';
@@ -12,37 +12,95 @@ import type { DoubanItem } from '@/lib/types';
 import { SmartImage } from './smart-image';
 import { PosterCard } from './poster-card';
 import { useFavorites } from './use-favorites';
+import { useNearViewport, usePrefersReducedMotion } from './use-in-view';
 
 /**
  * 极光版首页 · 编辑式排版
  * Hero：左侧衬线大标题 + 右侧悬浮海报；章节：编号 + 发丝线；卡片：鼠标聚光。
  */
 
+// tag 均取自豆瓣 search_subjects 官方常用标签（与 douban-section 的标签表一致，已验证可用）
 const ROWS = [
   { id: 'hot', title: '热度飙升', en: 'TRENDING', sub: '全网都在追', type: 'tv' as const, tag: '热门' },
+  { id: 'movie', title: '热门电影', en: 'FEATURE', sub: '院线 & 经典', type: 'movie' as const, tag: '热门' },
   { id: 'us', title: '美剧', en: 'US SERIES', sub: '欧美剧集', type: 'tv' as const, tag: '美剧' },
-  { id: 'anime', title: '动漫', en: 'ANIME', sub: '日本动画', type: 'tv' as const, tag: '日本动画' },
+  { id: 'kdrama', title: '韩剧', en: 'K-DRAMA', sub: '韩国剧集', type: 'tv' as const, tag: '韩剧' },
+  { id: 'cndrama', title: '国产剧', en: 'CHINESE DRAMA', sub: '国产好剧', type: 'tv' as const, tag: '国产剧' },
+  { id: 'anime', title: '日本动漫', en: 'ANIME', sub: '日本动画', type: 'tv' as const, tag: '日本动画' },
   { id: 'guoman', title: '国产动漫', en: 'DONGHUA', sub: '高分优先', type: 'movie' as const, tag: '国产动画' },
-  { id: 'movie', title: '电影', en: 'FEATURE', sub: '院线 & 经典', type: 'movie' as const, tag: '热门' },
+  { id: 'jpmovie', title: '日本电影', en: 'JAPANESE FILM', sub: '日影精选', type: 'movie' as const, tag: '日本' },
+  { id: 'krmovie', title: '韩国电影', en: 'KOREAN FILM', sub: '韩影精选', type: 'movie' as const, tag: '韩国' },
+  { id: 'eumovie', title: '欧美电影', en: 'WESTERN FILM', sub: '欧美大片', type: 'movie' as const, tag: '欧美' },
+  { id: 'cnmovie', title: '华语电影', en: 'CHINESE FILM', sub: '华语佳作', type: 'movie' as const, tag: '华语' },
+  { id: 'animmovie', title: '动画电影', en: 'ANIMATED FILM', sub: '动画长片', type: 'movie' as const, tag: '动画' },
+  { id: 'toprated', title: '豆瓣高分', en: 'TOP RATED', sub: '口碑之作', type: 'movie' as const, tag: '豆瓣高分' },
   { id: 'variety', title: '综艺', en: 'VARIETY', sub: '热门综娱', type: 'tv' as const, tag: '综艺' },
   { id: 'doc', title: '纪录片', en: 'DOCUMENTARY', sub: '高分纪实', type: 'tv' as const, tag: '纪录片' },
 ];
 
 const TABS = [
   { id: 'hot', label: '热度' },
+  { id: 'movie', label: '电影' },
   { id: 'us', label: '美剧' },
+  { id: 'kdrama', label: '韩剧' },
+  { id: 'cndrama', label: '国产剧' },
   { id: 'anime', label: '动漫' },
   { id: 'guoman', label: '国产动漫' },
-  { id: 'movie', label: '电影' },
+  { id: 'jpmovie', label: '日本电影' },
+  { id: 'krmovie', label: '韩国电影' },
+  { id: 'eumovie', label: '欧美电影' },
+  { id: 'cnmovie', label: '华语电影' },
+  { id: 'animmovie', label: '动画电影' },
+  { id: 'toprated', label: '豆瓣高分' },
+  { id: 'variety', label: '综艺' },
+  { id: 'doc', label: '纪录片' },
 ];
 
 export function HomeSections({ onPick }: { onPick: (title: string) => void }) {
   const [tab, setTab] = useState('hot');
   const fav = useFavorites();
+  const reducedMotion = usePrefersReducedMotion();
+  const queryClient = useQueryClient();
+  // hover/聚焦分类 tab 时预取该行数据，点过去时已就绪
+  const prefetchRow = useCallback(
+    (id: string) => {
+      const row = ROWS.find((r) => r.id === id);
+      if (!row) return;
+      void queryClient.prefetchQuery({
+        queryKey: ['douban', row.type, row.tag, 'row'],
+        queryFn: ({ signal }) => api.douban(row.type, row.tag, 0, 18, signal),
+        staleTime: 10 * 60_000,
+      });
+    },
+    [queryClient]
+  );
 
-  const jumpTo = useCallback((id: string) => {
-    setTab(id);
-    document.getElementById(`home-row-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const jumpTo = useCallback(
+    (id: string) => {
+      setTab(id);
+      document
+        .getElementById(`home-row-${id}`)
+        ?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    },
+    [reducedMotion]
+  );
+
+  // scrollspy：滚动时高亮当前分类（以视口上部 35% 为判定线）
+  useEffect(() => {
+    const sections = TABS.map((t) => document.getElementById(`home-row-${t.id}`)).filter(
+      (el): el is HTMLElement => !!el
+    );
+    if (sections.length === 0 || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) setTab(e.target.id.replace('home-row-', ''));
+        }
+      },
+      { rootMargin: '-30% 0px -60% 0px' }
+    );
+    sections.forEach((el) => io.observe(el));
+    return () => io.disconnect();
   }, []);
 
   const randomPick = useCallback(() => {
@@ -53,24 +111,30 @@ export function HomeSections({ onPick }: { onPick: (title: string) => void }) {
   return (
     <div className="pb-10">
       <HeroCarousel onPick={onPick} fav={fav} />
+      <StatsBar favCount={fav.items.length} />
+      <HotSearchBar onPick={onPick} />
 
       {/* 分类条 */}
       <div className="sticky top-[52px] z-30 mt-8">
-        <div className="flex items-center gap-2 border-y border-white/10 bg-[#06070f]/80 py-2.5 backdrop-blur-xl">
-          <div className="scrollbar-none flex flex-1 items-center gap-0.5 overflow-x-auto">
+        <div className="flex items-center gap-2 border-y border-white/10 bg-[#06070f]/90 py-2.5 backdrop-blur-md">
+          <nav aria-label="首页分类" className="scrollbar-none flex flex-1 items-center gap-0.5 overflow-x-auto">
             {TABS.map((t) => (
               <button
                 key={t.id}
                 onClick={() => jumpTo(t.id)}
+                onMouseEnter={() => prefetchRow(t.id)}
+                onFocus={() => prefetchRow(t.id)}
                 data-active={tab === t.id}
+                aria-current={tab === t.id ? 'true' : undefined}
                 className="pill-tab shrink-0 rounded-lg px-3 py-1 text-[12.5px] font-medium text-white/55 hover:text-white"
               >
                 {t.label}
               </button>
             ))}
-          </div>
+          </nav>
           <button
             onClick={randomPick}
+            aria-label="随机打开一部热门影片"
             className="flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1 text-[11.5px] text-white/60 transition hover:border-white/25 hover:text-white"
           >
             <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2}>
@@ -92,34 +156,155 @@ export function HomeSections({ onPick }: { onPick: (title: string) => void }) {
   );
 }
 
+/* --------------------------- 数据条 / 热门搜索 --------------------------- */
+
+/** Hero 下方数据条：只展示真实可得数据（源数量来自 store，分类数来自 ROWS） */
+function StatsBar({ favCount }: { favCount: number }) {
+  const envCount = useAppStore((s) => s.envSources.length);
+  const customCount = useAppStore((s) => s.customAPIs.length);
+  const selectedCount = useAppStore((s) => s.selectedKeys.length);
+  const historyCount = useLiveQuery(() => db.history.count(), []) ?? 0;
+  const stats = [
+    { label: '点播源', value: envCount + customCount },
+    { label: '已启用源', value: selectedCount },
+    { label: '精选分类', value: ROWS.length },
+    { label: '我的追剧', value: favCount },
+    { label: '观看记录', value: historyCount },
+  ];
+  return (
+    <dl
+      aria-label="站点数据"
+      className="mt-6 grid grid-cols-5 divide-x divide-white/10 rounded-2xl border border-white/10 bg-white/[0.03] py-3"
+    >
+      {stats.map((st) => (
+        <div key={st.label} className="flex flex-col-reverse px-2 text-center">
+          <dt className="mt-1.5 text-[10.5px] tracking-wider text-white/40">{st.label}</dt>
+          <dd className="font-display text-lg leading-none text-white tabular-nums sm:text-xl">{st.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** 热门搜索快捷词条：复用 Hero/热度行的同一缓存，不产生额外请求 */
+function HotSearchBar({ onPick }: { onPick: (title: string) => void }) {
+  const query = useQuery({
+    queryKey: ['douban', 'tv', '热门', 'row'],
+    queryFn: ({ signal }) => api.douban('tv', '热门', 0, 18, signal),
+    staleTime: 10 * 60_000,
+  });
+  const terms = useMemo(() => (query.data?.items ?? []).slice(0, 10), [query.data]);
+  if (terms.length === 0) return null;
+  return (
+    <div className="mt-5 flex items-center gap-2">
+      <span className="flex shrink-0 items-center gap-1 text-[11.5px] font-medium tracking-wider text-white/45">
+        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-rose-400" fill="currentColor" aria-hidden>
+          <path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z" />
+        </svg>
+        热门搜索
+      </span>
+      <div className="scrollbar-none flex flex-1 items-center gap-1.5 overflow-x-auto py-0.5" aria-label="热门搜索词条">
+        {terms.map((t, i) => (
+          <button
+            key={t.id}
+            onClick={() => onPick(t.title)}
+            className="shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[12px] text-white/70 transition hover:border-violet-400/50 hover:text-white"
+          >
+            <span className={cn('mr-1.5 font-semibold tabular-nums', i < 3 ? 'text-rose-400' : 'text-white/30')}>
+              {i + 1}
+            </span>
+            {t.title}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* ------------------------------ Hero ------------------------------ */
 
 function HeroCarousel({ onPick, fav }: { onPick: (t: string) => void; fav: ReturnType<typeof useFavorites> }) {
   const imageProxyMode = useAppStore((s) => s.imageProxyMode);
   const customImageProxy = useAppStore((s) => s.customImageProxy);
+  // 与「热度飙升」行共用同一 queryKey/参数：首屏只发一次请求，Hero 与该行共享缓存
   const query = useQuery({
-    queryKey: ['douban', 'tv', '热门', 'hero'],
-    queryFn: ({ signal }) => api.douban('tv', '热门', 0, 8, signal),
+    queryKey: ['douban', 'tv', '热门', 'row'],
+    queryFn: ({ signal }) => api.douban('tv', '热门', 0, 18, signal),
     staleTime: 10 * 60_000,
   });
   const slides = useMemo(() => (query.data?.items ?? []).slice(0, 5), [query.data]);
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [hoverPaused, setHoverPaused] = useState(false);
+  const [focusPaused, setFocusPaused] = useState(false);
+  const [docHidden, setDocHidden] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
 
+  const go = useCallback(
+    (dir: 1 | -1) => {
+      if (slides.length <= 1) return;
+      setIndex((i) => (i + dir + slides.length) % slides.length);
+    },
+    [slides.length]
+  );
+
+  // 数据刷新后张数可能变少，避免 index 越界空白
+  useEffect(() => {
+    if (index >= slides.length && slides.length > 0) setIndex(0);
+  }, [index, slides.length]);
+
+  // 页面切到后台时暂停轮播，回来再继续（省电也避免回来时已跳过好几张）
+  useEffect(() => {
+    const onVis = () => setDocHidden(document.hidden);
+    onVis();
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+
+  const paused = hoverPaused || focusPaused || docHidden || reducedMotion;
   useEffect(() => {
     if (paused || slides.length <= 1) return;
     const timer = setInterval(() => setIndex((i) => (i + 1) % slides.length), 7000);
     return () => clearInterval(timer);
-  }, [paused, slides.length]);
+  }, [paused, slides.length, index]);
 
   const current = slides[index];
   const isFav = current ? fav.has(current.title) : false;
 
   return (
-    <section className="relative -mx-4 overflow-hidden" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <section
+      className="relative -mx-4 overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-300/70"
+      aria-roledescription="轮播"
+      aria-label="精选推荐"
+      tabIndex={0}
+      onMouseEnter={() => setHoverPaused(true)}
+      onMouseLeave={() => setHoverPaused(false)}
+      onFocus={() => setFocusPaused(true)}
+      onBlur={() => setFocusPaused(false)}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+        else if (e.key === 'Home') { e.preventDefault(); setIndex(0); }
+        else if (e.key === 'End') { e.preventDefault(); setIndex(Math.max(0, slides.length - 1)); }
+      }}
+      onTouchStart={(e) => {
+        const t = e.touches[0];
+        touchStart.current = { x: t.clientX, y: t.clientY };
+      }}
+      onTouchEnd={(e) => {
+        const start = touchStart.current;
+        touchStart.current = null;
+        if (!start) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - start.x;
+        const dy = t.clientY - start.y;
+        // 横向滑动幅度足够且明显大于纵向才切图，避免与页面上下滚动打架
+        if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+      }}
+    >
       <div className="absolute inset-0">
         {current?.cover && (
-          <SmartImage url={current.cover} mode={imageProxyMode} customProxy={customImageProxy} alt="" className="kenburns h-full w-full object-cover opacity-70" />
+          <SmartImage url={current.cover} mode={imageProxyMode} customProxy={customImageProxy} alt="" loading="eager" fetchPriority="high" className="kenburns h-full w-full object-cover opacity-70" />
         )}
         <div className="absolute inset-0 bg-[#06070f]/72" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#06070f] via-[#06070f]/70 to-transparent" />
@@ -178,18 +363,40 @@ function HeroCarousel({ onPick, fav }: { onPick: (t: string) => void; fav: Retur
                 </button>
               </div>
 
-              <div className="mt-10 flex items-center gap-2">
+              <div className="mt-8 flex items-center gap-1">
+                <button
+                  onClick={() => go(-1)}
+                  aria-label="上一张推荐"
+                  className="rounded-full border border-white/15 p-2 text-white/60 transition hover:border-white/40 hover:text-white"
+                >
+                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2}><path d="M15 19l-7-7 7-7" /></svg>
+                </button>
                 {slides.map((s, i) => (
                   <button
                     key={s.id}
                     onClick={() => setIndex(i)}
-                    aria-label={`第 ${i + 1} 张`}
-                    className={cn(
-                      'h-[2px] rounded-full transition-all duration-500',
-                      i === index ? 'w-10 bg-gradient-to-r from-violet-400 to-cyan-300' : 'w-4 bg-white/25 hover:bg-white/50'
-                    )}
-                  />
+                    aria-label={`第 ${i + 1} 张：${s.title}`}
+                    aria-current={i === index ? 'true' : undefined}
+                    className="group px-1 py-3"
+                  >
+                    <span
+                      className={cn(
+                        'block h-[2px] rounded-full transition-all duration-500',
+                        i === index ? 'w-10 bg-gradient-to-r from-violet-400 to-cyan-300' : 'w-4 bg-white/25 group-hover:bg-white/50'
+                      )}
+                    />
+                  </button>
                 ))}
+                <button
+                  onClick={() => go(1)}
+                  aria-label="下一张推荐"
+                  className="rounded-full border border-white/15 p-2 text-white/60 transition hover:border-white/40 hover:text-white"
+                >
+                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2}><path d="M9 5l7 7-7 7" /></svg>
+                </button>
+                <span className="sr-only" role="status">
+                  当前推荐：{current.title}（第 {index + 1} 张，共 {slides.length} 张）
+                </span>
               </div>
             </div>
 
@@ -198,7 +405,7 @@ function HeroCarousel({ onPick, fav }: { onPick: (t: string) => void; fav: Retur
                 <div className="absolute -inset-4 rounded-3xl bg-gradient-to-br from-violet-500/30 to-cyan-400/20 blur-2xl" />
                 <div className="relative aspect-[2/3] overflow-hidden rounded-2xl ring-1 ring-white/20 shadow-[0_30px_80px_-24px_rgba(0,0,0,.9)]">
                   {current.cover && (
-                    <SmartImage url={current.cover} mode={imageProxyMode} customProxy={customImageProxy} alt={current.title} className="h-full w-full object-cover" />
+                    <SmartImage url={current.cover} mode={imageProxyMode} customProxy={customImageProxy} alt={current.title} loading="eager" fetchPriority="high" className="h-full w-full object-cover" />
                   )}
                 </div>
               </div>
@@ -278,10 +485,13 @@ function CategoryRow({
   onPick: (t: string) => void;
   fav: ReturnType<typeof useFavorites>;
 }) {
+  // 接近视口（提前 700px）才发请求：15 行不再首屏齐发；热度行与 Hero 共享缓存可直接启用
+  const { ref: nearRef, near } = useNearViewport<HTMLElement>('700px 0px');
   const query = useQuery({
     queryKey: ['douban', row.type, row.tag, 'row'],
     queryFn: ({ signal }) => api.douban(row.type, row.tag, 0, 18, signal),
     staleTime: 10 * 60_000,
+    enabled: row.id === 'hot' || near,
   });
 
   const items = useMemo(() => {
@@ -295,11 +505,27 @@ function CategoryRow({
   }, [query.data, row.id]);
 
   return (
-    <RowShell id={row.id} title={row.title} en={row.en} sub={row.sub} index={index}>
-      {items.length === 0
+    <RowShell id={row.id} title={row.title} en={row.en} sub={row.sub} index={index} shellRef={nearRef} busy={query.isFetching}>
+      {query.isError && items.length === 0 ? (
+        <div className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-6 text-sm text-white/55">
+          <span>「{row.title}」加载失败</span>
+          <button
+            onClick={() => void query.refetch()}
+            className="rounded-full border border-white/15 px-3 py-1 text-xs text-white/80 transition hover:border-white/40 hover:text-white"
+          >
+            重试
+          </button>
+        </div>
+      ) : items.length === 0
         ? Array.from({ length: 9 }).map((_, i) => (
-            <div key={i} className="w-[136px] shrink-0 sm:w-[152px]">
-              <div className="aspect-[2/3] animate-pulse rounded-2xl bg-white/5" />
+            // 骨架与真实海报卡同尺寸（aspect-[2/3] + 底部标题区），数据到达不跳动
+            <div key={i} aria-hidden className="w-[136px] shrink-0 sm:w-[152px]">
+              <div className="relative aspect-[2/3] animate-pulse overflow-hidden rounded-2xl bg-white/5 ring-1 ring-white/10">
+                <div className="absolute inset-x-0 bottom-0 space-y-1.5 p-2.5">
+                  <div className="h-3 w-2/3 rounded bg-white/10" />
+                  <div className="h-3 w-1/3 rounded bg-white/10" />
+                </div>
+              </div>
             </div>
           ))
         : items.map((item: DoubanItem) => (
@@ -326,6 +552,8 @@ function RowShell({
   en,
   sub,
   index,
+  shellRef,
+  busy,
   children,
 }: {
   id?: string;
@@ -333,12 +561,44 @@ function RowShell({
   en: string;
   sub?: string;
   index?: number;
+  shellRef?: React.RefObject<HTMLElement | null>;
+  busy?: boolean;
   children: React.ReactNode;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLElement>(null);
   const [shown, setShown] = useState(false);
-  const scrollTo = (dx: number) => scroller.current?.scrollBy({ left: dx, behavior: 'smooth' });
+  const [canLeft, setCanLeft] = useState(false);
+  const [canRight, setCanRight] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
+  const scrollTo = (dx: number) =>
+    scroller.current?.scrollBy({ left: dx, behavior: reducedMotion ? 'auto' : 'smooth' });
+
+  // 左右按钮到头禁用：滚动/尺寸/内容变化时重算（rAF 节流，避免 scroll 高频 setState）
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    let raf = 0;
+    const update = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        setCanLeft(el.scrollLeft > 4);
+        setCanRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 4);
+      });
+    };
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+    ro?.observe(el);
+    const mo = new MutationObserver(update);
+    mo.observe(el, { childList: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener('scroll', update);
+      ro?.disconnect();
+      mo.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -368,7 +628,16 @@ function RowShell({
   }, []);
 
   return (
-    <section ref={wrapRef} id={id ? `home-row-${id}` : undefined} className={cn('scroll-mt-28 reveal', shown && 'is-in')}>
+    <section
+      ref={(el) => {
+        wrapRef.current = el;
+        if (shellRef) (shellRef as { current: HTMLElement | null }).current = el;
+      }}
+      id={id ? `home-row-${id}` : undefined}
+      aria-label={title}
+      aria-busy={busy || undefined}
+      className={cn('scroll-mt-28 reveal home-row-cv', shown && 'is-in')}
+    >
       <header className="mb-4 flex items-end justify-between">
         <div>
           <div className="mb-2 flex items-center gap-3">
@@ -382,16 +651,32 @@ function RowShell({
           </div>
         </div>
         <div className="flex items-center gap-1.5">
-          <button onClick={() => scrollTo(-640)} aria-label="向左" className="rounded-full border border-white/10 p-1.5 text-white/45 transition hover:border-white/30 hover:text-white">
+          <button
+            onClick={() => scrollTo(-640)}
+            disabled={!canLeft}
+            aria-label={`${title}向左滚动`}
+            className="rounded-full border border-white/10 p-1.5 text-white/45 transition hover:border-white/30 hover:text-white disabled:pointer-events-none disabled:opacity-25"
+          >
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2}><path d="M15 19l-7-7 7-7" /></svg>
           </button>
-          <button onClick={() => scrollTo(640)} aria-label="向右" className="rounded-full border border-white/10 p-1.5 text-white/45 transition hover:border-white/30 hover:text-white">
+          <button
+            onClick={() => scrollTo(640)}
+            disabled={!canRight}
+            aria-label={`${title}向右滚动`}
+            className="rounded-full border border-white/10 p-1.5 text-white/45 transition hover:border-white/30 hover:text-white disabled:pointer-events-none disabled:opacity-25"
+          >
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2}><path d="M9 5l7 7-7 7" /></svg>
           </button>
         </div>
       </header>
 
-      <div ref={scroller} className="scrollbar-none flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-smooth pb-2">
+      <div
+        ref={scroller}
+        role="region"
+        aria-label={`${title}列表`}
+        tabIndex={0}
+        className="row-scroller scrollbar-none flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-2 outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60"
+      >
         {children}
       </div>
     </section>
