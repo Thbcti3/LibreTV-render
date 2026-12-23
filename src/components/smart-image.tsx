@@ -66,7 +66,7 @@ export function SmartImage({
       ref={imgRef}
       src={src}
       alt={alt}
-      className={fetchPriority === 'high' ? className : `smart-img ${className ?? ''}`}
+      className={className}
       data-loaded={loaded || undefined}
       onLoad={() => setLoaded(true)}
       loading={loading}

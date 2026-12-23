@@ -319,30 +319,25 @@ function HeroCarousel({ onPick, fav }: { onPick: (t: string) => void; fav: Retur
       }}
     >
       <div className="hero-bg absolute inset-0">
-        {current?.cover && !coverFailed && (
-          <SmartImage url={current.cover} mode={imageProxyMode} customProxy={customImageProxy} alt="" loading="eager" fetchPriority="high" className="kenburns h-full w-full scale-[1.02] object-cover opacity-80 saturate-[1.08]" onExhausted={() => setCoverFailed(true)} />
-        )}
-        {/* 压暗分层：整体轻压 + 左侧保文字对比 + 顶部收边；不再用 mix-blend-screen（全幅混合合成贵） */}
-        <div className="absolute inset-0 bg-[#05060d]/35" />
-        <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_42%,transparent_52%,rgba(3,4,9,0.55)_100%)]" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#06070f]/85 via-[#06070f]/40 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#06070f]/70 via-transparent to-transparent" />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(42% 55% at 14% 22%, rgba(124,92,255,.34), transparent 70%), radial-gradient(38% 48% at 82% 10%, rgba(34,211,238,.20), transparent 70%)',
-          }}
-        />
-        {/* 底部渐隐到页面底色，与数据条/分类条无缝衔接 */}
-        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#06070f] via-[#06070f]/72 to-transparent" />
+        {/* 保守修复：每张 slide 一个容器，非当前张 hidden 且不渲染图片，
+            杜绝两张同时显示；不再叠紫色光晕层，只留轻压暗保文字对比 */}
+        {slides.map((s, i) => (
+          <div key={s.id} hidden={i !== index} className={i === index ? 'absolute inset-0' : 'hidden'} aria-hidden={i !== index}>
+            {i === index && s.cover && !coverFailed && (
+              <SmartImage url={s.cover} mode={imageProxyMode} customProxy={customImageProxy} alt="" loading="eager" fetchPriority="high" className="h-full w-full object-cover" onExhausted={() => setCoverFailed(true)} />
+            )}
+          </div>
+        ))}
+        <div className="absolute inset-0 bg-[#05060d]/25" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#06070f]/70 via-[#06070f]/25 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#06070f] via-[#06070f]/60 to-transparent" />
       </div>
 
       <div className="relative mx-auto flex h-[min(74svh,640px)] min-h-[480px] max-w-[1400px] items-center px-5 pb-8 pt-6 sm:px-6 sm:pb-16 md:h-[68vh] md:max-h-[720px] md:min-h-[540px]">
         {current ? (
           <div className="grid w-full grid-cols-1 items-center gap-10 md:grid-cols-[1.15fr_0.85fr]">
             {/* key 随切片变化触发入场动画；hover/聚焦时轮播暂停，不会抢走焦点 */}
-            <div key={current.id} className="hero-enter max-w-2xl">
+            <div key={`text-${current.id}`} className="max-w-2xl">
               <div className="mb-4 flex items-center gap-3 sm:mb-5">
                 <span className="section-index">
                   {String(index + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
@@ -435,13 +430,8 @@ function HeroCarousel({ onPick, fav }: { onPick: (t: string) => void; fav: Retur
               </div>
             </div>
 
-            <div key={current.id} className="hero-enter hidden justify-self-end md:block">
+            <div key={`poster-${current.id}`} className="hidden justify-self-end lg:block">
               <div className="relative w-[248px] rotate-[1.5deg] transition-transform duration-500 hover:rotate-0 hover:scale-[1.03] lg:w-[276px]">
-                {/* 光晕用多段透明渐变代替 blur-2xl 滤镜 */}
-                <div
-                  aria-hidden
-                  className="absolute -inset-8 rounded-[2.5rem] bg-[radial-gradient(70%_70%_at_30%_20%,rgba(124,92,255,0.38),transparent_70%),radial-gradient(70%_70%_at_80%_90%,rgba(34,211,238,0.26),transparent_70%)]"
-                />
                 <div className="relative aspect-[2/3] overflow-hidden rounded-[22px] shadow-[0_36px_90px_-24px_rgba(0,0,0,.92),0_18px_44px_-18px_rgba(124,92,255,0.5)] ring-1 ring-inset ring-white/30">
                   {current.cover && (
                     <SmartImage url={current.cover} mode={imageProxyMode} customProxy={customImageProxy} alt={current.title} loading="eager" fetchPriority="high" className="h-full w-full object-cover" />
