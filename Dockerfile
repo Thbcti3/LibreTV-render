@@ -1,33 +1,7 @@
-# ---- 构建阶段 ----
-FROM node:22-alpine AS builder
-WORKDIR /app
-
-COPY package.json package-lock.json* ./
-RUN npm ci --no-audit --no-fund
-
-COPY . .
-ENV DOCKER_BUILD=1
-ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm run build
-
-# ---- 运行阶段 ----
-FROM node:22-alpine AS runner
-WORKDIR /app
-
-ENV NODE_ENV=production
-ENV NEXT_TELEMETRY_DISABLED=1
-ENV PORT=8080
-ENV HOSTNAME=0.0.0.0
-
-# 启动器 + 100 个点播源（start.js 会读取 sources.json 注入 DEFAULT_SOURCES）
-COPY --from=builder /app/start.js ./start.js
-COPY --from=builder /app/sources.json ./sources.json
-
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
-COPY --from=builder /app/public ./public
-
-RUN mkdir -p /app/data && chmod 777 /app/data
-
-EXPOSE 8080
-CMD ["node", "start.js"]
+FROM alpine:3.20
+RUN apk add --no-cache curl tar
+RUN curl -sL https://github.com/9seconds/mtg/releases/download/v2.1.7/mtg-2.1.7-linux-amd64.tar.gz | tar xz -C /tmp && install -m755 /tmp/mtg-2.1.7-linux-amd64/mtg /usr/local/bin/mtg
+RUN curl -sL https://github.com/SagerNet/sing-box/releases/download/v1.11.15/sing-box-1.11.15-linux-amd64.tar.gz | tar xz -C /tmp && install -m755 /tmp/sing-box-1.11.15-linux-amd64/sing-box /usr/local/bin/sing-box
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+CMD ["/entrypoint.sh"]
